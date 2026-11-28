@@ -1,0 +1,24 @@
+{
+	"format_version": "1.21.30",
+	"minecraft:block": {
+	  "description": {
+		"identifier": "haruneko:frame",
+		"menu_category": {
+		  "category": "construction",
+		  "group": "itemGroup.name.items"
+		}
+	  },
+	  "components": {
+		"minecraft:destructible_by_mining": { "seconds_to_destroy": 0.5 },
+		"minecraft:geometry": "geometry.frame", 
+		"minecraft:material_instances": {
+		  "*": { "texture": "frame", "render_method": "alpha_test" }
+		},
+		"minecraft:item_display": {
+		  "item_offset": [0, 0.5, 0], 
+		  "item_rotation": [0, 0, 0]  
+		}
+	  }
+	}
+  }
+  

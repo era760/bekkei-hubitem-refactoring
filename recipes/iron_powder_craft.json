@@ -1,0 +1,28 @@
+{
+    "format_version": "1.20.10",
+    "minecraft:recipe_shaped": {
+        "description": {
+            "identifier": "haruneko:raw_iron_dust"
+        },
+        "tags": [
+            "crafting_table"
+        ],
+        "pattern": [
+            "A"
+        ],
+        "key": {
+            "A": {
+                "item": "minecraft:raw_iron"
+            }
+        },
+        "unlock": [
+            {
+                "item": "minecraft:raw_iron"
+            }
+        ],
+        "result": {
+            "item": "haruneko:raw_iron_dust",
+            "count": 32
+        }
+    }
+}

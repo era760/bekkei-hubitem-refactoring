@@ -1,0 +1,30 @@
+{
+	"format_version": "1.21.50",
+	"minecraft:item": {
+		"description": {
+			"identifier": "haruneko:fire_rod",
+			"menu_category": {
+				"category": "equipment",
+				"group": "itemGroup.name.sword"
+			}
+		},
+		"components": {
+			"minecraft:max_stack_size": 1,
+			"minecraft:icon": "fire_rod",
+			"minecraft:damage": 2,
+			"minecraft:custom_components": ["haruneko:fire_skill"],
+			"minecraft:can_destroy_in_creative": false,
+			"minecraft:cooldown": {
+				"category": "fire_skill",
+				"duration": 10
+			},
+			"minecraft:enchantable": {
+				"slot": "bow",
+				"value": 14
+			},
+			"minecraft:display_name": {
+				"value": "§4紅蓮杖\n§9クールダウン、10秒\n技名、炎弾\n技、炎の火球をとばす"
+			}
+		}
+	}
+}

@@ -1,0 +1,27 @@
+{
+	"format_version": "1.21.130",
+	"minecraft:item": {
+		"description": {
+			"identifier": "haruneko:white_bread",
+			"menu_category": {
+                "category": "items"
+            }
+		},
+		"components": {
+			"minecraft:max_stack_size":64,
+			"minecraft:allow_off_hand": true,
+			"minecraft:use_modifiers": {"use_duration": 0.1,"movement_modifier": 0.35},
+			"minecraft:use_animation": "eat",
+			"minecraft:food": {"can_always_eat":false, "nutrition": 50, 
+			"saturation_modifier": 5, "using_converts_to": "haruneko:breadcrumbs"},
+			"minecraft:icon": {
+				"textures": {
+					"default": "white_bread"
+				}
+			},
+			"minecraft:display_name": {
+				"value": "食用パン(4枚切り)"
+			}
+		}
+	}
+}

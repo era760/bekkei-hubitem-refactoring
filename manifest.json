@@ -1,0 +1,46 @@
+{
+	"format_version": 2,
+	"metadata": {
+		"authors": ["SweptWord221153"],
+		"generated_with": {
+			"blockbench_item_wizard": ["1.2.4"],
+			"blockbench_entity_wizard": ["1.8.2"],
+			"blockbench_block_wizard": ["1.7.0"]
+		}
+	},
+	"header": {
+		"name": "べっけいサーバーアドオンhubitem",
+		"description": "べっけいサーバーのhubitemに欠かせないアドオン",
+		"min_engine_version": [1, 21, 131],
+		"uuid": "ab81cd8c-a6ed-412d-afee-a65692191fea",
+		"version": [3, 4, 0]
+	},
+	"modules": [
+		{
+			"type": "data",
+			"uuid": "3345ae09-478a-48e1-88e1-4890b8b5e845",
+			"version": [3, 4, 0]
+		},
+		{
+			"type": "script",
+			"language": "javascript",
+			"uuid": "b5a796c1-24ff-4caa-bd23-8e5c837ac508",
+			"version": [3, 4, 0],
+			"entry": "scripts/main.js"
+		}
+	],
+	"dependencies": [
+		{
+			"module_name": "@minecraft/server",
+			"version": "2.12.0-beta"
+		},
+		{
+			"module_name": "@minecraft/server-ui",
+			"version": "2.0.0"
+		},
+		{
+			"uuid": "0c9834b4-5d02-49e9-b02a-a0591fb42f3b",
+			"version": [3, 4, 0]
+		}
+	]
+}

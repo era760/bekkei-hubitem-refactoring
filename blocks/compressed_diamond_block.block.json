@@ -1,0 +1,32 @@
+{
+	"format_version": "1.21.100",
+	"minecraft:block": {
+		"description": {
+			"identifier": "haruneko:compressed_diamond_block",
+			"menu_category": {
+				"category": "construction"
+			}
+		},
+		"components": {
+			"minecraft:collision_box": true,
+			"minecraft:selection_box": true,
+			"minecraft:destructible_by_mining": {
+				"seconds_to_destroy": 5
+			},
+			"minecraft:destructible_by_explosion": {
+				"explosion_resistance": 200
+			},
+			"minecraft:geometry": "geometry.compressed_diamond_block",
+			"minecraft:material_instances": {
+				"*": {
+					"texture": "compressed_diamond_block",
+					"render_method": "alpha_test"
+				}
+			},
+			"minecraft:light_emission": 1,
+			"minecraft:map_color": "#7ddaff",
+			"tag:minecraft:is_pickaxe_item_destructible": {},
+			"tag:minecraft:diamond_tier_destructible": {}
+		}
+	}
+}

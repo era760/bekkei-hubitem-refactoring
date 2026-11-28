@@ -1,0 +1,28 @@
+{
+    "format_version": "1.20.10",
+    "minecraft:recipe_shaped": {
+        "description": {
+            "identifier": "haruneko:raw_gold_dust"
+        },
+        "tags": [
+            "crafting_table"
+        ],
+        "pattern": [
+            "A"
+        ],
+        "key": {
+            "A": {
+                "item": "minecraft:raw_gold"
+            }
+        },
+        "unlock": [
+            {
+                "item": "minecraft:raw_gold"
+            }
+        ],
+        "result": {
+            "item": "haruneko:raw_gold_dust",
+            "count": 32
+        }
+    }
+}

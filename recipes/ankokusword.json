@@ -1,0 +1,47 @@
+{
+    "format_version": "1.20.10",
+    "minecraft:recipe_shaped": {
+        "description": {
+            "identifier": "haruneko:ankokusword"
+        },
+        "tags": [
+            "crafting_table"
+        ],
+        "pattern": [
+            "CDC",
+            "SWS",
+            "ONO"
+        ],
+        "key": {
+            "C": {
+                "item": "minecraft:crying_obsidian"
+            },
+            "D": {
+                "item": "minecraft:diamond_sword"
+            },
+            "S": {
+                "item": "minecraft:soul_sand"
+            },
+            "W": {
+                "item": "minecraft:wither_skeleton_skull"
+            },
+            "O": {
+                "item": "minecraft:obsidian"
+            },
+            "N": {
+                "item": "minecraft:netherite_ingot"
+            }
+        },
+        "unlock": [
+            {
+                "item": "minecraft:crying_obsidian"
+            },
+            {
+                "item": "minecraft:netherite_ingot"
+            }
+        ],
+        "result": {
+            "item": "haruneko:ankokusword"
+        }
+    }
+}

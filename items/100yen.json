@@ -1,0 +1,23 @@
+{
+	"format_version": "1.21.130",
+	"minecraft:item": {
+		"description": {
+			"identifier": "haruneko:100yen",
+			"menu_category": {
+                "category": "items"
+            }
+		},
+		"components": {
+			"minecraft:max_stack_size":64,
+			"minecraft:allow_off_hand": true,
+			"minecraft:icon": {
+				"textures": {
+					"default": "100yen"
+				}
+			},
+			"minecraft:display_name": {
+				"value": "100円玉\n§9べっけい銀行で100円の価値が保証されている\n§9こちらを製造や高額売買を行うことは禁止されている"
+			}
+		}
+	}
+}

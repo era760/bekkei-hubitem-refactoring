@@ -1,0 +1,28 @@
+{
+	"format_version": "1.21.130",
+	"minecraft:item": {
+		"description": {
+			"identifier": "haruneko:tnt_pickaxe",
+			"menu_category": {
+                "category": "items"
+            }
+		},
+		"components": {
+			"minecraft:cooldown": {
+				"category": "tnt_bomb",
+				"duration": 10.0
+			},
+			"minecraft:use_modifiers": {
+				"use_duration": 999
+			},
+			"minecraft:icon": {
+				"textures": {
+					"default": "tnt_pickaxe"
+				}
+			},
+			"minecraft:display_name": {
+				"value": "TNTピッケル"
+			}
+		}
+	}
+}

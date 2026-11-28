@@ -1,0 +1,29 @@
+{
+    "format_version": "1.20.10",
+    "minecraft:recipe_shaped": {
+        "description": {
+            "identifier": "haruneko:compressed_diamond_block"
+        },
+        "tags": [
+            "crafting_table"
+        ],
+        "pattern": [
+            "AAA",
+            "AAA",
+            "AAA"
+        ],
+        "key": {
+            "A": {
+                "item": "minecraft:diamond_block"
+            }
+        },
+        "unlock": [
+            {
+                "item": "minecraft:diamond"
+            }
+        ],
+        "result": {
+            "item": "haruneko:compressed_diamond_block"
+        }
+    }
+}

@@ -1,0 +1,30 @@
+{
+    "format_version": "1.21.100",
+    "minecraft:block": {
+        "description": {
+            "identifier": "haruneko:shop",
+            "menu_category": {
+                "category": "construction"
+            }
+        },
+        "components": {
+            "minecraft:collision_box": true,
+            "minecraft:selection_box": true,
+            "minecraft:destructible_by_mining": {
+                "seconds_to_destroy": 1
+            },
+            "minecraft:destructible_by_explosion": {
+                "explosion_resistance": 15
+            },
+            "minecraft:geometry": "geometry.shop",
+            "minecraft:material_instances": {
+                "*": {
+                    "texture": "shop",
+                    "render_method": "alpha_test"
+                }
+            },
+            "minecraft:map_color": "#ffffff",
+			"haruneko:shop_interact": {}
+        }
+    }
+}

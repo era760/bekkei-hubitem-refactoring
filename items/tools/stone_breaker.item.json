@@ -1,0 +1,58 @@
+{
+	"format_version": "1.21.1",
+	"minecraft:item": {
+		"description": {
+			"identifier": "haruneko:stone_breaker",
+			"menu_category": {
+				"category": "equipment",
+				"group": "itemGroup.name.pickaxe"
+			}
+		},
+		"components": {
+			"minecraft:max_stack_size": 1,
+			"minecraft:icon": "stone_breaker",
+			"minecraft:damage": 3,
+			"minecraft:digger": {
+				"destroy_speeds": [
+					{
+						"speed": 99999,
+						"block": {
+							"tags": "query.any_tag('stone')"
+						}
+					},
+					{
+						"block": {
+						  "tags": "q.any_tag('minecraft:is_pickaxe_item_destructible')"
+						},
+						"speed": 8
+					  },
+					  {
+						  "speed": 99999,
+						  "block": {
+							  "tags": "query.any_tag('metal')"
+						  }
+					  }
+				]
+			},
+			"minecraft:custom_components": [
+    			"haruneko:break_tools"
+			],
+			"minecraft:hand_equipped": true,
+			"minecraft:enchantable": {
+				"slot": "pickaxe",
+				"value": 50
+			},
+			"minecraft:durability": {
+				"max_durability": 10000
+			},
+			"minecraft:repairable": {
+				"repair_items": [
+					{
+						"items": ["iron_ingot"],
+						"repair_amount": 0
+					}
+				]
+			}
+		}
+	}
+}

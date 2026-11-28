@@ -1,0 +1,23 @@
+{
+	"format_version": "1.21.130",
+	"minecraft:item": {
+		"description": {
+			"identifier": "haruneko:dangeon_ticket_01",
+			"menu_category": {
+                "category": "items"
+            }
+		},
+		"components": {
+			"minecraft:max_stack_size":64,
+			"minecraft:allow_off_hand": true,
+			"minecraft:icon": {
+				"textures": {
+					"default": "dangeon_ticket"
+				}			
+			},
+			"minecraft:display_name": {
+				"value": "ダンジョンチケット\n§9ダンジョンのボス部屋に行くために必要なチケット\n§4          これは初級ボス専用です"
+			}
+			}
+		}
+	}

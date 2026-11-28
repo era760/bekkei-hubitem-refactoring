@@ -1,0 +1,29 @@
+{
+	"format_version": "1.21.130",
+	"minecraft:item": {
+		"description": {
+			"identifier": "haruneko:ender_bow",
+			"menu_category": {
+                "category": "items"
+            }
+		},
+		"components": {
+			"minecraft:use_animation": "bow",
+			"minecraft:cooldown": {
+				"category": "attack",
+				"duration": 0.2
+			},
+			"minecraft:use_modifiers": {"use_duration": 3},
+			"minecraft:max_stack_size":1,
+			"minecraft:allow_off_hand": true,
+			"minecraft:icon": {
+				"textures": {
+					"default": "ender_bow"
+				}			
+			},
+			"minecraft:display_name": {
+				"value": "エンダーボウ\n     §1使用方法     \n§1弓と同じように使用する\n§3ｴﾝﾀﾞｰﾊﾟｰﾙを発射する"
+			}
+			}
+		}
+	}
