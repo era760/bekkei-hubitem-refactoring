@@ -1,0 +1,202 @@
+{
+    "quest_1": {
+        "title": "木材の調達",
+        "description": "拠点の補修に使う「オークの原木」を5個集めてほしい。",
+        "targetId": "minecraft:oak_log",
+        "targetAmount": 5,
+        "targetText": "オークの原木",
+        "rewardId": "minecraft:emerald",
+        "rewardAmount": 3,
+        "rewardText": "エメラルド 3個"
+    },
+    "quest_2": {
+        "title": "炭鉱の支援",
+        "description": "鍛冶屋の燃料が足りない。「鉄インゴット」を3個届けてくれ。",
+        "targetId": "minecraft:iron_ingot",
+        "targetAmount": 3,
+        "targetText": "鉄インゴット",
+        "rewardId": "minecraft:gold_ingot",
+        "rewardAmount": 2,
+        "rewardText": "金インゴット 2個"
+    },
+    "quest_3": {
+        "title": "石材の確保",
+        "description": "倉庫の土台を作る。「丸石」を32個持ってきてほしい。",
+        "targetId": "minecraft:cobblestone",
+        "targetAmount": 32,
+        "targetText": "丸石",
+        "rewardId": "minecraft:coal",
+        "rewardAmount": 8,
+        "rewardText": "石炭 8個"
+    },
+    "quest_4": {
+        "title": "食料の備蓄",
+        "description": "遠征用の食料が不足している。「パン」を6個頼む。",
+        "targetId": "minecraft:bread",
+        "targetAmount": 6,
+        "targetText": "パン",
+        "rewardId": "minecraft:emerald",
+        "rewardAmount": 2,
+        "rewardText": "エメラルド 2個"
+    },
+    "quest_5": {
+        "title": "夜道の灯り",
+        "description": "村の湧き潰しをしたい。「松明」を16本分けてくれ。",
+        "targetId": "minecraft:torch",
+        "targetAmount": 16,
+        "targetText": "松明",
+        "rewardId": "minecraft:iron_ingot",
+        "rewardAmount": 1,
+        "rewardText": "鉄インゴット 1個"
+    },
+    "quest_6": {
+        "title": "砂漠の恵み",
+        "description": "ガラスを作るための「砂」を20個集めてほしい。",
+        "targetId": "minecraft:sand",
+        "targetAmount": 20,
+        "targetText": "砂",
+        "rewardId": "minecraft:emerald",
+        "rewardAmount": 1,
+        "rewardText": "エメラルド 1個"
+    },
+    "quest_7": {
+        "title": "製図家の依頼",
+        "description": "新しい地図を書きたい。「紙」を10枚届けてくれ。",
+        "targetId": "minecraft:paper",
+        "targetAmount": 10,
+        "targetText": "紙",
+        "rewardId": "minecraft:emerald",
+        "rewardAmount": 2,
+        "rewardText": "エメラルド 2個"
+    },
+    "quest_8": {
+        "title": "矢の生産",
+        "description": "防衛用の矢を作るため「白樺の原木」を8個回収してほしい。",
+        "targetId": "minecraft:birch_log",
+        "targetAmount": 8,
+        "targetText": "白樺の原木",
+        "rewardId": "minecraft:flint",
+        "rewardAmount": 4,
+        "rewardText": "火打ち石 4個"
+    },
+    "quest_9": {
+        "title": "革製品の修理",
+        "description": "防具の修繕に使う「革」を4枚集めて届けてくれ。",
+        "targetId": "minecraft:leather",
+        "targetAmount": 4,
+        "targetText": "革",
+        "rewardId": "minecraft:emerald",
+        "rewardAmount": 3,
+        "rewardText": "エメラルド 3個"
+    },
+    "quest_10": {
+        "title": "農場の手伝い",
+        "description": "種まきの季節だ。「小麦の種」を15個持ってきてほしい。",
+        "targetId": "minecraft:wheat_seeds",
+        "targetAmount": 15,
+        "targetText": "小麦の種",
+        "rewardId": "minecraft:bone_meal",
+        "rewardAmount": 6,
+        "rewardText": "骨粉 6個"
+    },
+    "quest_11": {
+        "title": "医療の発展",
+        "description": "怪我人の治療に使う「大釜」を1個クラフトしてくれ。",
+        "targetId": "minecraft:cauldron",
+        "targetAmount": 1,
+        "targetText": "大釜",
+        "rewardId": "minecraft:glistering_melon_slice",
+        "rewardAmount": 2,
+        "rewardText": "輝くスイカの薄切り 2個"
+    },
+    "quest_12": {
+        "title": "鉱山の贅沢",
+        "description": "ツルハシを補強したい。「ダイヤモンド」を1個譲ってくれ。",
+        "targetId": "minecraft:diamond",
+        "targetAmount": 1,
+        "targetText": "ダイヤモンド",
+        "rewardId": "minecraft:emerald",
+        "rewardAmount": 12,
+        "rewardText": "エメラルド 12個"
+    },
+    "quest_13": {
+        "title": "羊毛の注文",
+        "description": "ベッドの増産に必要な「白色の羊毛」を6個集めてほしい。",
+        "targetId": "minecraft:white_wool",
+        "targetAmount": 6,
+        "targetText": "白色の羊毛",
+        "rewardId": "minecraft:shears",
+        "rewardAmount": 1,
+        "rewardText": "ハサミ 1個"
+    },
+    "quest_14": {
+        "title": "粘土の収集",
+        "description": "レンガの家を建てたい。「粘土玉」を12個届けてくれ。",
+        "targetId": "minecraft:clay_ball",
+        "targetAmount": 12,
+        "targetText": "粘土玉",
+        "rewardId": "minecraft:emerald",
+        "rewardAmount": 2,
+        "rewardText": "エメラルド 2個"
+    },
+    "quest_15": {
+        "title": "弓兵の強化",
+        "description": "弦を張るための「糸」を8本集めて持ってきてほしい。",
+        "targetId": "minecraft:string",
+        "targetAmount": 8,
+        "targetText": "糸",
+        "rewardId": "minecraft:arrow",
+        "rewardAmount": 16,
+        "rewardText": "矢 16本"
+    },
+    "quest_16": {
+        "title": "甘味の誘惑",
+        "description": "子供たちへのご褒美に「砂糖」を5個届けてくれ。",
+        "targetId": "minecraft:sugar",
+        "targetAmount": 5,
+        "targetText": "砂糖",
+        "rewardId": "minecraft:cookie",
+        "rewardAmount": 4,
+        "rewardText": "クッキー 4個"
+    },
+    "quest_17": {
+        "title": "装飾の赤",
+        "description": "絨毯を染めるための「赤色の染料」を6個頼む。",
+        "targetId": "minecraft:red_dye",
+        "targetAmount": 6,
+        "targetText": "赤色の染料",
+        "rewardId": "minecraft:emerald",
+        "rewardAmount": 1,
+        "rewardText": "エメラルド 1個"
+    },
+    "quest_18": {
+        "title": "高級な床材",
+        "description": "床の張替えに使う「滑らかな石」を10個持ってきてほしい。",
+        "targetId": "minecraft:smooth_stone",
+        "targetAmount": 10,
+        "targetText": "滑らかな石",
+        "rewardId": "minecraft:iron_ingot",
+        "rewardAmount": 3,
+        "rewardText": "鉄インゴット 3個"
+    },
+    "quest_19": {
+        "title": "発破の準備",
+        "description": "障害物を吹き飛ばす「火薬」を4個集めてくれ。",
+        "targetId": "minecraft:gunpowder",
+        "targetAmount": 4,
+        "targetText": "火薬",
+        "rewardId": "minecraft:emerald",
+        "rewardAmount": 4,
+        "rewardText": "エメラルド 4個"
+    },
+    "quest_20": {
+        "title": "未知の結晶",
+        "description": "エンチャントの実験に使う「ラピスラズリ」を8個届けてくれ。",
+        "targetId": "minecraft:lapis_lazuli",
+        "targetAmount": 8,
+        "targetText": "ラピスラズリ",
+        "rewardId": "minecraft:gold_nugget",
+        "rewardAmount": 9,
+        "rewardText": "金塊 9個"
+    }
+}

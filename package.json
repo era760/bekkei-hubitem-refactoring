@@ -1,0 +1,25 @@
+{
+  "name": "bekkeihubitem",
+  "version": "1.0.0",
+  "description": "",
+  "homepage": "https://github.com/era760/bekkei-hubitem-refactoring#readme",
+  "bugs": {
+    "url": "https://github.com/era760/bekkei-hubitem-refactoring/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/era760/bekkei-hubitem-refactoring.git"
+  },
+  "license": "ISC",
+  "author": "",
+  "type": "commonjs",
+  "main": "index.js",
+  "scripts": {
+    "build": "tsc",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "dependencies": {
+    "@minecraft/server": "^2.12.0-beta.1.26.66-stable",
+    "@minecraft/server-ui": "^2.4.0-beta.1.26.66-stable"
+  }
+}
