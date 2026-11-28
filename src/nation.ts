@@ -1,4 +1,3 @@
-import * as server from '@minecraft/server';
 import { world, system } from "@minecraft/server";
 import { ActionFormData, ModalFormData } from "@minecraft/server-ui";
 import { getMoney, addMoney, consumeQuestItem, getLocalizedItemName } from "./utils.js";
@@ -136,10 +135,10 @@ system.runInterval(() => {
             upkeepTimer = 0;
             for (const [nationName, data] of Object.entries(nations)) {
                 const lv = data.level || 1;
-                const size = lv * 2 - 1; 
-                
+                const size = lv * 2 - 1;
+
                 // ★維持費を安めに設定 (1チャンクあたり $20)
-                const upkeepCost = size * 20; 
+                const upkeepCost = size * 20;
 
                 if ((data.bank || 0) >= upkeepCost) {
                     data.bank -= upkeepCost;
@@ -172,10 +171,10 @@ system.runInterval(() => {
 
             if (territoryNation && territoryNation !== myNation) {
                 const tData = nations[territoryNation];
-                
+
                 if (tData && tData.allowVisitors === false && tData.atWarWith !== myNation) {
                     player.sendMessage(`§c[領土警告] 「${territoryNation}」は他国者の立ち入りを禁止しています！`);
-                    
+
                     const radius = (tData.level || 1) - 1;
                     const minX = (tData.centerChunk.cx - radius) * 16 - 2;
                     const maxX = (tData.centerChunk.cx + radius + 1) * 16 + 2;
@@ -549,7 +548,7 @@ function openWarMenu(player, myNation) {
 
         if (d.atWarWith && sel === enemies.length) {
             const oldEnemy = d.atWarWith;
-            
+
             if (nations[oldEnemy] && (nations[oldEnemy].bank || 0) >= 1000) {
                 nations[oldEnemy].bank -= 1000;
                 d.bank = (d.bank || 0) + 1000;
@@ -907,7 +906,7 @@ server.system.beforeEvents.startup.setup ? null : server.system.beforeEvents.sta
         mandatoryParameters: [],
         optionalParameters: [],
     }, (origin, args) => {
-        const player = origin.sourceEntity; 
+        const player = origin.sourceEntity;
         if (!player) return;
 
         server.system.runTimeout(() => {
