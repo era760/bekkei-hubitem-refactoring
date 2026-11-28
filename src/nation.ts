@@ -11,7 +11,7 @@ const LEVEL_UP_REQUIREMENTS = [
 
 function getNationData() {
     const json = world.getDynamicProperty("server_nations");
-    return json ? JSON.parse(json) : {};
+    return typeof json === "string" ? JSON.parse(json) : {};
 }
 
 function saveNationData(nations) {
