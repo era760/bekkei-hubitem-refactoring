@@ -1,24 +1,40 @@
-import { world, system } from "@minecraft/server";
+import { world, system, Player, Vector3, CommandPermissionLevel } from "@minecraft/server";
 import { ActionFormData, ModalFormData } from "@minecraft/server-ui";
-import { getMoney, addMoney, consumeQuestItem, getLocalizedItemName } from "./utils.js";
+import { getMoney, addMoney, consumeQuestItem } from "./utils.js";
+import { ChunkCoords, SpawnLocation, Nation, NationData, LevelUpRequirement } from "./types.js";
 
-const LEVEL_UP_REQUIREMENTS = [
+// ========================================================
+//  型定義は types.ts に集約
+// ========================================================
+export type { ChunkCoords, SpawnLocation, Nation, NationData };
+
+const LEVEL_UP_REQUIREMENTS: LevelUpRequirement[] = [
     { id: "minecraft:iron_ingot", amount: 32, name: "鉄インゴット" },
     { id: "minecraft:gold_ingot", amount: 16, name: "金インゴット" },
     { id: "minecraft:diamond", amount: 8, name: "ダイヤモンド" },
     { id: "minecraft:emerald", amount: 4, name: "エメラルド" }
 ];
 
-function getNationData() {
+// ========================================================
+//  データ永続化ヘルパー
+// ========================================================
+export function getNationData(): NationData {
     const json = world.getDynamicProperty("server_nations");
-    return typeof json === "string" ? JSON.parse(json) : {};
+    if (typeof json === "string") {
+        try {
+            return JSON.parse(json) as NationData;
+        } catch {
+            return {};
+        }
+    }
+    return {};
 }
 
-function saveNationData(nations) {
+export function saveNationData(nations: NationData): void {
     world.setDynamicProperty("server_nations", JSON.stringify(nations));
 }
 
-export function getPlayerNation(playerName) {
+export function getPlayerNation(playerName: string): string | null {
     const nations = getNationData();
     for (const [nationName, data] of Object.entries(nations)) {
         if (data.owner === playerName || (data.members && data.members.includes(playerName))) {
@@ -28,14 +44,14 @@ export function getPlayerNation(playerName) {
     return null;
 }
 
-function getChunkCoords(x, z) {
+export function getChunkCoords(x: number, z: number): ChunkCoords {
     return {
         cx: Math.floor(x / 16),
         cz: Math.floor(z / 16)
     };
 }
 
-export function getNationAtLocation(x, z) {
+export function getNationAtLocation(x: number, z: number): string | null {
     const nations = getNationData();
     const { cx, cz } = getChunkCoords(x, z);
 
@@ -54,7 +70,7 @@ export function getNationAtLocation(x, z) {
     return null;
 }
 
-function checkTerritoryOverlapAndWar(myNationName, nations) {
+function checkTerritoryOverlapAndWar(myNationName: string, nations: NationData): void {
     const myData = nations[myNationName];
     if (!myData || !myData.centerChunk) return;
 
@@ -90,7 +106,7 @@ function checkTerritoryOverlapAndWar(myNationName, nations) {
 // ========================================================
 //  領土保護（ブロック破壊・設置の完全防止）
 // ========================================================
-function canModifyBlock(player, blockLocation, dimensionId) {
+function canModifyBlock(player: Player, blockLocation: Vector3, dimensionId: string): boolean {
     if (dimensionId !== "minecraft:overworld") return true;
     const territoryNation = getNationAtLocation(blockLocation.x, blockLocation.z);
     if (!territoryNation) return true;
@@ -173,6 +189,8 @@ system.runInterval(() => {
                 const tData = nations[territoryNation];
 
                 if (tData && tData.allowVisitors === false && tData.atWarWith !== myNation) {
+                    if (!tData.centerChunk) continue;
+
                     player.sendMessage(`§c[領土警告] 「${territoryNation}」は他国者の立ち入りを禁止しています！`);
 
                     const radius = (tData.level || 1) - 1;
@@ -214,34 +232,34 @@ system.runInterval(() => {
                     for (let x = minX; x <= maxX; x += 3) {
                         if (Math.hypot(x - px, minZ - pz) < 32) {
                             for (const dy of yOffsets) {
-                                try { overworld.spawnParticle("minecraft:endrod", { x, y: baseY + dy, z: minZ }); } catch (e) {}
+                                try { overworld.spawnParticle("minecraft:endrod", { x, y: baseY + dy, z: minZ }); } catch {}
                             }
                         }
                         if (Math.hypot(x - px, maxZ - pz) < 32) {
                             for (const dy of yOffsets) {
-                                try { overworld.spawnParticle("minecraft:endrod", { x, y: baseY + dy, z: maxZ }); } catch (e) {}
+                                try { overworld.spawnParticle("minecraft:endrod", { x, y: baseY + dy, z: maxZ }); } catch {}
                             }
                         }
                     }
                     for (let z = minZ; z <= maxZ; z += 3) {
                         if (Math.hypot(minX - px, z - pz) < 32) {
                             for (const dy of yOffsets) {
-                                try { overworld.spawnParticle("minecraft:endrod", { x: minX, y: baseY + dy, z }); } catch (e) {}
+                                try { overworld.spawnParticle("minecraft:endrod", { x: minX, y: baseY + dy, z }); } catch {}
                             }
                         }
                         if (Math.hypot(maxX - px, z - pz) < 32) {
                             for (const dy of yOffsets) {
-                                try { overworld.spawnParticle("minecraft:endrod", { x: maxX, y: baseY + dy, z }); } catch (e) {}
+                                try { overworld.spawnParticle("minecraft:endrod", { x: maxX, y: baseY + dy, z }); } catch {}
                             }
                         }
                     }
                 }
             }
         }
-    } catch (e) {}
+    } catch {}
 }, 5);
 
-export function handleTerritoryItemUse(player) {
+export function handleTerritoryItemUse(player: Player): void {
     const myNation = getPlayerNation(player.name);
     if (!myNation) {
         player.sendMessage("§c[領土設定] 国に所属していないため、領土を設定できません。");
@@ -250,6 +268,7 @@ export function handleTerritoryItemUse(player) {
 
     const nations = getNationData();
     const data = nations[myNation];
+    if (!data) return;
 
     if (data.owner !== player.name) {
         player.sendMessage("§c[領土設定] 領土の基準チャンク設定は国王のみ行えます。");
@@ -287,21 +306,21 @@ export function handleTerritoryItemUse(player) {
 //  UIメニュー群
 // ========================================================
 
-export function openNationMainMenu(player) {
+export function openNationMainMenu(player: Player): void {
     const form = new ActionFormData();
     form.title("§l§b国家・領土システム");
 
     const myNation = getPlayerNation(player.name);
     const nations = getNationData();
 
-    if (!myNation) {
+    if (!myNation || !nations[myNation]) {
         form.body("§7現在、どの国にも所属していません。\n§eまずは先にある運営国家などへの参加をおすすめします！");
         form.button("§a§l国に参加する (一覧)\n§8運営国家など公開中の国に参加します");
         form.button("§c§l国を建てる (建国)\n§8※費用: $1,000,000");
         form.button("§8戻る");
 
         form.show(player).then((res) => {
-            if (res.canceled) return;
+            if (res.canceled || res.selection === undefined) return;
             if (res.selection === 0) openJoinNationList(player);
             else if (res.selection === 1) openCreateNationForm(player);
         });
@@ -335,7 +354,7 @@ export function openNationMainMenu(player) {
     form.button("§4§l国を脱退する\n§8国から抜けます");
 
     form.show(player).then((res) => {
-        if (res.canceled) return;
+        if (res.canceled || res.selection === undefined) return;
         const sel = res.selection;
 
         if (sel === 0) teleportToNationSpawn(player, myNation);
@@ -353,9 +372,10 @@ export function openNationMainMenu(player) {
 // ========================================================
 //  国庫（銀行）関連の処理
 // ========================================================
-function openNationBankMenu(player, nationName) {
+function openNationBankMenu(player: Player, nationName: string): void {
     const nations = getNationData();
     const d = nations[nationName];
+    if (!d) return;
     const bankMoney = d.bank || 0;
 
     const form = new ActionFormData();
@@ -369,7 +389,7 @@ function openNationBankMenu(player, nationName) {
     form.button("戻る");
 
     form.show(player).then((res) => {
-        if (res.canceled) return;
+        if (res.canceled || res.selection === undefined) return;
         const sel = res.selection;
 
         if (sel === 0) {
@@ -382,14 +402,15 @@ function openNationBankMenu(player, nationName) {
     });
 }
 
-function openDepositModal(player, nationName) {
+function openDepositModal(player: Player, nationName: string): void {
     const form = new ModalFormData();
     form.title("国庫へ預金");
     form.textField("預ける金額を入力してください", "例: 1000");
 
     form.show(player).then((res) => {
-        if (res.canceled) return;
-        const amount = parseInt(res.formValues[0]);
+        if (res.canceled || !res.formValues) return;
+        const rawValue = String(res.formValues[0] ?? "");
+        const amount = parseInt(rawValue, 10);
 
         if (isNaN(amount) || amount <= 0) {
             player.sendMessage("§c有効な金額を入力してください。");
@@ -404,24 +425,28 @@ function openDepositModal(player, nationName) {
 
         addMoney(player, -amount);
         const nations = getNationData();
-        nations[nationName].bank = (nations[nationName].bank || 0) + amount;
-        saveNationData(nations);
+        if (nations[nationName]) {
+            nations[nationName].bank = (nations[nationName].bank || 0) + amount;
+            saveNationData(nations);
+        }
 
         player.sendMessage(`§a[国庫] 国庫に $${amount} を寄付しました！`);
         player.playSound("random.orb");
     });
 }
 
-function openWithdrawModal(player, nationName) {
+function openWithdrawModal(player: Player, nationName: string): void {
     const form = new ModalFormData();
     form.title("国庫から引き出し");
     form.textField("引き出す金額を入力してください", "例: 1000");
 
     form.show(player).then((res) => {
-        if (res.canceled) return;
-        const amount = parseInt(res.formValues[0]);
+        if (res.canceled || !res.formValues) return;
+        const rawValue = String(res.formValues[0] ?? "");
+        const amount = parseInt(rawValue, 10);
         const nations = getNationData();
         const d = nations[nationName];
+        if (!d) return;
         const bankMoney = d.bank || 0;
 
         if (isNaN(amount) || amount <= 0 || amount > bankMoney) {
@@ -441,9 +466,10 @@ function openWithdrawModal(player, nationName) {
 // ========================================================
 //  国王管理メニュー（設定・招待・キック・給料・戦争）
 // ========================================================
-function openAdminSettingsMenu(player, nationName) {
+function openAdminSettingsMenu(player: Player, nationName: string): void {
     const nations = getNationData();
     const d = nations[nationName];
+    if (!d) return;
 
     const form = new ActionFormData();
     form.title("§l§6国王管理メニュー");
@@ -459,7 +485,7 @@ function openAdminSettingsMenu(player, nationName) {
     form.button("戻る");
 
     form.show(player).then((res) => {
-        if (res.canceled || res.selection === 6) {
+        if (res.canceled || res.selection === undefined || res.selection === 6) {
             openNationMainMenu(player);
             return;
         }
@@ -486,16 +512,18 @@ function openAdminSettingsMenu(player, nationName) {
     });
 }
 
-function openPaySalaryModal(player, nationName) {
+function openPaySalaryModal(player: Player, nationName: string): void {
     const form = new ModalFormData();
     form.title("国民への給料支給");
     form.textField("国民1人あたりに支給する金額を入力", "例: 500");
 
     form.show(player).then((res) => {
-        if (res.canceled) return;
-        const amount = parseInt(res.formValues[0]);
+        if (res.canceled || !res.formValues) return;
+        const rawValue = String(res.formValues[0] ?? "");
+        const amount = parseInt(rawValue, 10);
         const nations = getNationData();
         const d = nations[nationName];
+        if (!d) return;
         const members = d.members || [];
         const totalCost = amount * members.length;
 
@@ -525,9 +553,10 @@ function openPaySalaryModal(player, nationName) {
     });
 }
 
-function openWarMenu(player, myNation) {
+function openWarMenu(player: Player, myNation: string): void {
     const nations = getNationData();
     const d = nations[myNation];
+    if (!d) return;
     const enemies = Object.keys(nations).filter(n => n !== myNation);
 
     const form = new ActionFormData();
@@ -543,7 +572,7 @@ function openWarMenu(player, myNation) {
     form.button("戻る");
 
     form.show(player).then((res) => {
-        if (res.canceled) return;
+        if (res.canceled || res.selection === undefined) return;
         const sel = res.selection;
 
         if (d.atWarWith && sel === enemies.length) {
@@ -572,7 +601,7 @@ function openWarMenu(player, myNation) {
     });
 }
 
-function openInvitePlayerMenu(player, nationName) {
+function openInvitePlayerMenu(player: Player, nationName: string): void {
     const unaffiliated = world.getAllPlayers().filter(p => !getPlayerNation(p.name));
     const form = new ActionFormData();
     form.title("プレイヤー招待");
@@ -590,7 +619,7 @@ function openInvitePlayerMenu(player, nationName) {
     }
 
     form.show(player).then((res) => {
-        if (res.canceled) return;
+        if (res.canceled || res.selection === undefined) return;
         const target = unaffiliated[res.selection];
         if (!target || !target.isValid) return;
 
@@ -621,7 +650,7 @@ function openInvitePlayerMenu(player, nationName) {
     });
 }
 
-function openKickMemberMenu(player, nationName) {
+function openKickMemberMenu(player: Player, nationName: string): void {
     const nations = getNationData();
     const members = nations[nationName]?.members || [];
 
@@ -641,7 +670,7 @@ function openKickMemberMenu(player, nationName) {
     }
 
     form.show(player).then((res) => {
-        if (res.canceled) return;
+        if (res.canceled || res.selection === undefined) return;
         const kickTarget = members[res.selection];
         if (!kickTarget) return;
 
@@ -651,7 +680,7 @@ function openKickMemberMenu(player, nationName) {
     });
 }
 
-function teleportToNationSpawn(player, nationName) {
+function teleportToNationSpawn(player: Player, nationName: string): void {
     const nations = getNationData();
     const d = nations[nationName];
 
@@ -671,12 +700,12 @@ function teleportToNationSpawn(player, nationName) {
         player.teleport(targetLoc, { dimension: world.getDimension("overworld") });
         player.sendMessage(`§d[TP完了] 「${nationName}」の拠点へテレポートしました！`);
         player.playSound("mob.endermen.portal");
-    } catch (e) {
+    } catch {
         player.sendMessage("§c[TPエラー] テレポートに失敗しました。");
     }
 }
 
-function openCreateNationForm(player) {
+function openCreateNationForm(player: Player): void {
     const BUILD_COST = 1000000; // 建国費用: 100万円
     const currentMoney = getMoney(player);
 
@@ -691,8 +720,9 @@ function openCreateNationForm(player) {
     form.textField("国名 (重複不可・記号不可)", "例: 新生帝国");
 
     form.show(player).then((res) => {
-        if (res.canceled) return;
-        const name = (res.formValues[0] || "").trim();
+        if (res.canceled || !res.formValues) return;
+        const rawValue = String(res.formValues[0] ?? "");
+        const name = rawValue.trim();
 
         if (!name || name.includes("§") || name.includes("[") || name.includes("]")) {
             player.sendMessage("§c無効な国名です。");
@@ -732,7 +762,7 @@ function openCreateNationForm(player) {
     });
 }
 
-function openJoinNationList(player) {
+function openJoinNationList(player: Player): void {
     const nations = getNationData();
     const publicNations = Object.keys(nations).filter(n => nations[n].isPublic !== false);
 
@@ -753,7 +783,7 @@ function openJoinNationList(player) {
     }
 
     form.show(player).then((res) => {
-        if (res.canceled) return;
+        if (res.canceled || res.selection === undefined) return;
         const targetName = publicNations[res.selection];
         if (!targetName) return;
 
@@ -764,7 +794,7 @@ function openJoinNationList(player) {
     });
 }
 
-function openNationInfoModal(player, nationName) {
+function openNationInfoModal(player: Player, nationName: string): void {
     const nations = getNationData();
     const d = nations[nationName];
     if (!d) return;
@@ -791,9 +821,10 @@ function openNationInfoModal(player, nationName) {
     form.show(player).then(() => openNationMainMenu(player));
 }
 
-function openContributeMenu(player, nationName) {
+function openContributeMenu(player: Player, nationName: string): void {
     const nations = getNationData();
     const d = nations[nationName];
+    if (!d) return;
     const lv = d.level || 1;
     const reqExp = lv * 100;
 
@@ -807,12 +838,14 @@ function openContributeMenu(player, nationName) {
     form.button("戻る");
 
     form.show(player).then((res) => {
-        if (res.canceled || res.selection === LEVEL_UP_REQUIREMENTS.length) {
+        if (res.canceled || res.selection === undefined || res.selection === LEVEL_UP_REQUIREMENTS.length) {
             openNationMainMenu(player);
             return;
         }
 
         const selectedItem = LEVEL_UP_REQUIREMENTS[res.selection];
+        if (!selectedItem) return;
+
         if (consumeQuestItem(player, selectedItem.id, selectedItem.amount)) {
             d.exp = (d.exp || 0) + 50;
             player.sendMessage(`§a[貢献] ${selectedItem.name} × ${selectedItem.amount}個を納品しました！ (+50 pt)`);
@@ -835,14 +868,15 @@ function openContributeMenu(player, nationName) {
     });
 }
 
-function leaveOrDeleteNation(player, nationName) {
+function leaveOrDeleteNation(player: Player, nationName: string): void {
     const nations = getNationData();
     const d = nations[nationName];
+    if (!d) return;
 
     if (d.owner === player.name) {
         delete nations[nationName];
         saveNationData(nations);
-        player.sendMessage(`§c[解散] 国家「${nationName}」を解散しました。`);
+        world.sendMessage(`§c[解散] 国家「${nationName}」を解散しました。`);
     } else {
         d.members = d.members.filter(m => m !== player.name);
         saveNationData(nations);
@@ -850,11 +884,15 @@ function leaveOrDeleteNation(player, nationName) {
     }
 }
 
-world.afterEvents.itemUse.subscribe(evd => {
+// ========================================================
+//  イベントリスナー
+// ========================================================
+world.afterEvents.itemUse.subscribe((evd) => {
     if (evd.itemStack.typeId === "haruneko:testone") {
         handleTerritoryItemUse(evd.source);
     }
 });
+
 world.beforeEvents.chatSend.subscribe((ev) => {
     const player = ev.sender;
     const message = ev.message.trim();
@@ -882,7 +920,7 @@ world.beforeEvents.chatSend.subscribe((ev) => {
                 const objective = world.scoreboard.getObjective(stat.id);
                 const score = objective ? (objective.getScore(player) ?? 0) : 0;
                 player.sendMessage(`§7- ${stat.name}: §f${score}`);
-            } catch (e) {
+            } catch {
                 player.sendMessage(`§7- ${stat.name}: §f0`);
             }
         }
@@ -898,19 +936,29 @@ world.beforeEvents.chatSend.subscribe((ev) => {
     }
 });
 
-server.system.beforeEvents.startup.setup ? null : server.system.beforeEvents.startup.subscribe(ev => {
-    ev.customCommandRegistry.registerCommand({
-        name: "haruneko:country",
-        description: "国メニュー！ - §b構文/country",
-        permissionLevel: server.CommandPermissionLevel.Any,
-        mandatoryParameters: [],
-        optionalParameters: [],
-    }, (origin, args) => {
-        const player = origin.sourceEntity;
-        if (!player) return;
+// ========================================================
+//  カスタムコマンド登録 (haruneko:country)
+// ========================================================
+// @ts-ignore customCommandRegistry はベータAPI等の環境依存があるため型チェックをバイパス
+const startup = system.beforeEvents.startup;
+if (startup && "subscribe" in startup) {
+    // @ts-ignore
+    startup.subscribe((ev: any) => {
+        if (ev?.customCommandRegistry) {
+            ev.customCommandRegistry.registerCommand({
+                name: "haruneko:country",
+                description: "国メニュー！ - §b構文/country",
+                permissionLevel: CommandPermissionLevel.Any,
+                mandatoryParameters: [],
+                optionalParameters: [],
+            }, (origin: any) => {
+                const player = origin.sourceEntity;
+                if (!player || !(player instanceof Player)) return;
 
-        server.system.runTimeout(() => {
-            openNationMainMenu(player);
-        }, 1);
+                system.runTimeout(() => {
+                    openNationMainMenu(player);
+                }, 1);
+            });
+        }
     });
-});
+}
