@@ -2,7 +2,7 @@
 	"format_version": "1.21.130",
 	"minecraft:item": {
 		"description": {
-			"identifier": "haruneko:old_adventurer_sword",
+			"identifier": "bekkei:old_adventurer_sword",
 			"menu_category": {
                 "category": "items"
             }

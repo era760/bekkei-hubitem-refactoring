@@ -2,7 +2,7 @@
 	"format_version": "1.21.130",
 	"minecraft:item": {
 		"description": {
-			"identifier": "haruneko:1yen",
+			"identifier": "bekkei:1yen",
 			"menu_category": {
                 "category": "items"
             }
@@ -13,7 +13,7 @@
 			"minecraft:icon": {
 				"textures": {
 					"default": "1yen"
-				}			
+				}
 			},
 			"minecraft:display_name": {
 				"value": "1円玉\n§9べっけい銀行で1円の価値が保証されている\n§9こちらを製造や高額売買を行うことは禁止されている"

@@ -2,7 +2,7 @@
     "format_version": "1.20.10",
     "minecraft:recipe_shaped": {
         "description": {
-            "identifier": "haruneko:steel_dust"
+            "identifier": "bekkei:steel_dust"
         },
         "tags": [
             "crafting_table"
@@ -17,16 +17,16 @@
                 "item": "minecraft:coal"
             },
             "A": {
-                "item": "haruneko:raw_iron_dust"
+                "item": "bekkei:raw_iron_dust"
             }
         },
         "unlock": [
             {
-                "item": "haruneko:steel_ingot"
+                "item": "bekkei:steel_ingot"
             }
         ],
         "result": {
-            "item": "haruneko:steel_dust",
+            "item": "bekkei:steel_dust",
             "count": 9
         }
     }

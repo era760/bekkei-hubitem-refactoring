@@ -2,7 +2,7 @@
 	"format_version": "1.21.1",
 	"minecraft:item": {
 		"description": {
-			"identifier": "haruneko:stone_breaker",
+			"identifier": "bekkei:stone_breaker",
 			"menu_category": {
 				"category": "equipment",
 				"group": "itemGroup.name.pickaxe"
@@ -35,7 +35,7 @@
 				]
 			},
 			"minecraft:custom_components": [
-    			"haruneko:break_tools"
+    			"bekkei:break_tools"
 			],
 			"minecraft:hand_equipped": true,
 			"minecraft:enchantable": {

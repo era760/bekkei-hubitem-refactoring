@@ -2,7 +2,7 @@
 	"format_version": "1.21.130",
 	"minecraft:item": {
 		"description": {
-			"identifier": "haruneko:steel_ingot",
+			"identifier": "bekkei:steel_ingot",
 			"menu_category": {
                 "category": "items"
             }

@@ -19,7 +19,7 @@ import { getScore, getMoney,addMoney,checkAndConsumeItems,getItemCount,startCine
     getLocalizedItemName,openMarketMainMenu,openCreateSaleForm,
     openQuestMainMenu, CASH_CONFIG, depositSpecificCash, withdrawSmartCash,
     setScore,openWithdrawAmountForm,openItemBankMenu,getPlayerStorage,
-    addItemToStorage,SHOP_ITEMS, updateItemPriceDirect,teleportRandomly,getPlayerPosKey, WAIT_TIME } from "./utils.js";
+    addItemToStorage,SHOP_ITEMS, updateItemPriceDirect,teleportRandomly,getPlayerPosKey, WAIT_TIME, CAM_TAG } from "./utils.js";
     import {} from "./slot.js";
 import { ChestFormData, FurnaceFormData } from './extensions/forms.js';
 
@@ -94,7 +94,7 @@ system.afterEvents.scriptEventReceive.subscribe((event) => {
 // カスタムコマンド登録 (bank)
 server.system.beforeEvents.startup.subscribe(ev => {
     ev.customCommandRegistry.registerCommand({
-        name: "haruneko:bank",
+        name: "bekkei:bank",
         description: "現在のプリぺ金額を表示 - §b構文/bank",
         permissionLevel: server.CommandPermissionLevel.Any,
         mandatoryParameters: [],
@@ -115,9 +115,9 @@ server.system.beforeEvents.startup.subscribe(ev => {
 });
 
 server.system.beforeEvents.startup.subscribe(ev => {
-    // ⭕ エラー回避のため、Enum名に「haruneko:」のネームスペースを追加します
+    // ⭕ エラー回避のため、Enum名に「bekkei:」のネームスペースを追加します
     ev.customCommandRegistry.registerCommand({
-        name: "haruneko:quest",
+        name: "bekkei:quest",
         description: "おつかいのコマンド - §b構文/quest",
         permissionLevel: server.CommandPermissionLevel.Any,
         mandatoryParameters: [],
@@ -133,14 +133,14 @@ server.system.beforeEvents.startup.subscribe(ev => {
 server.system.beforeEvents.startup.subscribe(ev => {
     const intParamType = server.CustomCommandParamType.Int || server.CustomCommandParamType.Integer;
 
-    ev.customCommandRegistry.registerEnum("haruneko:marketselect", ["open", "sale"]);
+    ev.customCommandRegistry.registerEnum("bekkei:marketselect", ["open", "sale"]);
     ev.customCommandRegistry.registerCommand({
-        name: "haruneko:market",
+        name: "bekkei:market",
         description: "おつかいのコマンド - 構文§b/market open§r または §b/market sale <個数> <価格>",
         permissionLevel: server.CommandPermissionLevel.Any,
         mandatoryParameters: [
             {
-                name: "haruneko:marketselect",
+                name: "bekkei:marketselect",
                 type: server.CustomCommandParamType.Enum
             }
         ],
@@ -246,19 +246,19 @@ world.afterEvents.playerInteractWithBlock.subscribe((event) => {
         block.location.y === BETA_TRADE_BUTTON1.y &&
         block.location.z === BETA_TRADE_BUTTON1.z &&
         block.dimension.id === `minecraft:${BETA_TRADE_BUTTON1.dimension}`) {
-            beta_trade(player,"haruneko:play_coin","minecraft:diamond",12,5)
+            beta_trade(player,"bekkei:play_coin","minecraft:diamond",12,5)
     }else
     if (block.location.x === BETA_TRADE_BUTTON2.x &&
         block.location.y === BETA_TRADE_BUTTON2.y &&
         block.location.z === BETA_TRADE_BUTTON2.z &&
         block.dimension.id === `minecraft:${BETA_TRADE_BUTTON2.dimension}`) {
-            beta_trade(player,"haruneko:play_coin","minecraft:oak_log",1,2)
+            beta_trade(player,"bekkei:play_coin","minecraft:oak_log",1,2)
     }else
     if (block.location.x === BETA_TRADE_BUTTON3.x &&
         block.location.y === BETA_TRADE_BUTTON3.y &&
         block.location.z === BETA_TRADE_BUTTON3.z &&
         block.dimension.id === `minecraft:${BETA_TRADE_BUTTON3.dimension}`) {
-            beta_trade(player,"haruneko:play_coin","haruneko:compressed_play_coin",9,1)
+            beta_trade(player,"bekkei:play_coin","bekkei:compressed_play_coin",9,1)
     }
 });
 function beta_trade(player, cost, reward, costNo, rewardNo) {
@@ -276,7 +276,7 @@ function beta_trade(player, cost, reward, costNo, rewardNo) {
     // 2. 【修正】総所持数が「必要数（costNo）」に満たない場合はエラー
     if (currentOwnedCount < costNo) {
         // アイテム名（ID）の表示を少し分かりやすく整形
-        const friendlyCostName = cost.replace("minecraft:", "").replace("haruneko:", "");
+        const friendlyCostName = cost.replace("minecraft:", "").replace("bekkei:", "");
         player.sendMessage(`§4§l${friendlyCostName}が足りません！（必要数: ${costNo}個 / 所持数: ${currentOwnedCount}個）`);
         return;
     }
@@ -303,8 +303,8 @@ function beta_trade(player, cost, reward, costNo, rewardNo) {
     inventory.addItem(rewarditem);
 
     // 5. 【修正】メッセージに表示する個数も正しく修正
-    const cleanCost = cost.replace("minecraft:", "").replace("haruneko:", "");
-    const cleanReward = reward.replace("minecraft:", "").replace("haruneko:", "");
+    const cleanCost = cost.replace("minecraft:", "").replace("bekkei:", "");
+    const cleanReward = reward.replace("minecraft:", "").replace("bekkei:", "");
     player.sendMessage(`§a[交換完了] ${cleanCost} ${costNo}個 を ${cleanReward} ${rewardNo}個 に交換しました！`);
 }
 
@@ -343,22 +343,22 @@ server.system.runInterval(() => {
         if (!player.isValid) continue; // 離脱したプレイヤーのエラー回避
 
         if (player.hasTag("job_compressor")) {
-            player.runCommand(`recipe give @s haruneko:compressed_diamond_block`);
+            player.runCommand(`recipe give @s bekkei:compressed_diamond_block`);
         }
         else {
-            player.runCommand(`recipe take @s haruneko:compressed_diamond_block`);
+            player.runCommand(`recipe take @s bekkei:compressed_diamond_block`);
         }
     }
 }, 1);
 
 
 server.system.beforeEvents.startup.subscribe(ev => {
-    ev.itemComponentRegistry.registerCustomComponent("haruneko:frozen_skill", {
+    ev.itemComponentRegistry.registerCustomComponent("bekkei:frozen_skill", {
         onUse(event) {
             const player = event.source;
             player.sendMessage("スキル発動");
-            player.runCommand("execute positioned ~ ~1 ~ run summon haruneko:hyoudan 氷弾うおｗ ^ ^ ^1");
-            player.runCommand("tag @n[type=haruneko:hyoudan,name=氷弾うおｗ] add " + player.name + "hyoudan");
+            player.runCommand("execute positioned ~ ~1 ~ run summon bekkei:hyoudan 氷弾うおｗ ^ ^ ^1");
+            player.runCommand("tag @n[type=bekkei:hyoudan,name=氷弾うおｗ] add " + player.name + "hyoudan");
         }
     });
 });
@@ -378,7 +378,7 @@ world.afterEvents.itemUse.subscribe((event) => {
     const player = event.source;
     const itemStack = event.itemStack;
 
-    if (itemStack.typeId === "haruneko:orestaff") {
+    if (itemStack.typeId === "bekkei:orestaff") {
         const currentTime = system.currentTick;
         const lastUsed = cooldowns.get(player.id) || 0;
 
@@ -623,7 +623,7 @@ world.afterEvents.entityHurt.subscribe((event) => {
             const mainhand = inventory.container.getItem(player.selectedSlotIndex);
 
             // メインハンドに鉱石杖を持っているときだけ発動
-            if (mainhand && mainhand.typeId === "haruneko:orestaff") {
+            if (mainhand && mainhand.typeId === "bekkei:orestaff") {
                 let isTargetValid = false;
                 try { isTargetValid = target.isValid; } catch (e) {}
 
@@ -646,7 +646,7 @@ system.runInterval(() => {
 
             const mainhand = inventory.container.getItem(player.selectedSlotIndex);
 
-            if (mainhand && mainhand.typeId === "haruneko:orestaff") {
+            if (mainhand && mainhand.typeId === "bekkei:orestaff") {
                 const currentTime = system.currentTick;
                 const lastUsed = cooldowns.get(player.id) / 1 || 0; // 軽微な記述整理
                 const diff = currentTime - lastUsed;
@@ -681,7 +681,7 @@ world.afterEvents.entityHitEntity.subscribe((event) => {
     const inventory = attacker.getComponent("minecraft:inventory");
     const selectedItem = inventory.container.getItem(attacker.selectedSlotIndex);
 
-    if (!selectedItem || selectedItem.typeId !== "haruneko:destructionseismic_sword") return;
+    if (!selectedItem || selectedItem.typeId !== "bekkei:destructionseismic_sword") return;
 
     let damage = 2;
     let radius = 2;
@@ -723,42 +723,42 @@ world.afterEvents.chatSend.subscribe((event) => {
 // 多言語対応のアイテムリスト
 const LORE_ITEMS = [
     {
-        id: "haruneko:frozen_rod",
+        id: "bekkei:frozen_rod",
         lore: {
             "ja_JP": ["§4伝説の杖", "§9凍りついたのは大地か、心か", "その答えは杖のみが知る"],
             "en_US": ["§4Legendary Staff", "§9Did the earth freeze, or the heart?", "Only the staff knows the answer."]
         }
     },
     {
-        id: "haruneko:fire_rod",
+        id: "bekkei:fire_rod",
         lore: {
             "ja_JP": ["§4伝説の杖", "§9天より落ちし炎を宿す霊杖", "振るえば、紅蓮の波が地を覆う"],
             "en_US": ["§4Legendary Staff", "§9Spirit staff harboring heavenly flames", "Swing it to engulf the land in crimson waves."]
         }
     },
     {
-        id: "haruneko:summergacha_ticket",
+        id: "bekkei:summergacha_ticket",
         lore: {
             "ja_JP": ["§d夏のガチャを回せるガチャチケット", "夏イベ終わったら価値が上がる？"],
             "en_US": ["§dSummer Gacha Ticket", "Will its value rise after the summer event ends?"]
         }
     },
     {
-        id: "haruneko:gacha_ticket",
+        id: "bekkei:gacha_ticket",
         lore: {
             "ja_JP": ["§9ガチャを回せるガチャチケット", "どんなガチャでも回せる"],
             "en_US": ["§9Gacha Ticket", "Can be used on any gacha machine."]
         }
     },
     {
-        id: "haruneko:messhintou",
+        id: "bekkei:messhintou",
         lore: {
             "ja_JP": ["§4伝説の刀", "§9かつて大地を断ち割ったとされる妖刀", "振るう者の力に応じて震域を拡げる"],
             "en_US": ["§4Legendary Katana", "§9A cursed blade said to have once split the earth", "Expands its seismic domain based on the wielder's power."]
         }
     },
     {
-        id: "haruneko:halloween_scythe",
+        id: "bekkei:halloween_scythe",
         lore: {
             "ja_JP": [
                 "§6§l【深淵の骸鎌】ハロウィンサイス",
@@ -783,7 +783,7 @@ const LORE_ITEMS = [
         }
     },
     {
-        id: "haruneko:momiji_ougi",
+        id: "bekkei:momiji_ougi",
         lore: {
             "ja_JP": [
                 "§6§l【万秋の神扇】もみじの扇",
@@ -806,7 +806,7 @@ const LORE_ITEMS = [
         }
     },
     {
-        id: "haruneko:orestaff",
+        id: "bekkei:orestaff",
         lore: {
             "ja_JP": [
                 "§l§4鉱§1石§b杖",
@@ -827,77 +827,77 @@ const LORE_ITEMS = [
         },
     },
     {
-        id: "haruneko:suishou",
+        id: "bekkei:suishou",
         lore: {
             "ja_JP": ["§7本当は二酸化ケイ素が結晶してできた鉱物の総称", "地底で最も身近に輝く透明な結晶"],
             "en_US": ["§7A general term for minerals formed by crystallized silicon dioxide.", "The most common transparent crystal shining underground."]
         }
     },
     {
-        id: "haruneko:hotarustone",
+        id: "bekkei:hotarustone",
         lore: {
             "ja_JP": ["§7加熱するとバチバチとはじけて発光することが名前の由来", "暗闇の中で淡く幻想的な光を放つ"],
             "en_US": ["§7Named for crackling and glowing brightly when heated.", "Emits a faint, mystical light in the darkness."]
         }
     },
     {
-        id: "haruneko:ganetto",
+        id: "bekkei:ganetto",
         lore: {
             "ja_JP": ["§7赤色のイメージが強い宝石だが、青色以外の全色が存在している", "深紅の輝きを秘めた実りの石"],
             "en_US": ["§7Known for its deep red hue, yet it exists in every color except blue.", "A stone of fruition hiding a crimson brilliance."]
         }
     },
     {
-        id: "haruneko:topazu",
+        id: "bekkei:topazu",
         lore: {
             "ja_JP": ["§7昔はペリドットと勘違いされていた", "太陽の温もりを閉じ込めた黄金の宝石"],
             "en_US": ["§7Often mistaken for peridot in ancient times.", "A golden gemstone trapping the warmth of the sun."]
         }
     },
     {
-        id: "haruneko:akuamarin",
+        id: "bekkei:akuamarin",
         lore: {
             "ja_JP": ["§7ヨーロッパの船乗りたちがお守りとして身に着けていた石", "穏やかな海を映し出したような澄んだ青"],
             "en_US": ["§7Worn as a protective talisman by European sailors.", "A clear blue reflecting the calm, open sea."]
         }
     },
     {
-        id: "haruneko:superdiamond",
+        id: "bekkei:superdiamond",
         lore: {
             "ja_JP": ["§7マイクラに存在するダイヤとは性質が違うらしい", "通常のものより遥かに純度の高い特別な結晶"],
             "en_US": ["§7Said to possess different properties from ordinary Minecraft diamonds.", "A special crystal of far higher purity."]
         }
     },
     {
-        id: "haruneko:safaia",
+        id: "bekkei:safaia",
         lore: {
             "ja_JP": ["§7サファイアとルビーは色が違うだけらしい", "夜空の深淵を思わせる気高き蒼"],
             "en_US": ["§7Sapphire and ruby are essentially the exact same mineral, differing only in color.", "A noble azure reminiscent of the deep night sky."]
         }
     },
     {
-        id: "haruneko:rubi",
+        id: "bekkei:rubi",
         lore: {
             "ja_JP": ["§7ルビーとサファイアは色が違うだけらしい", "燃え盛る炎のように情熱的な真紅の輝き"],
             "en_US": ["§7Ruby and sapphire are essentially the exact same mineral, differing only in color.", "A passionate crimson brilliance like a blazing flame."]
         }
     },
     {
-        id: "haruneko:reddiamond",
+        id: "bekkei:reddiamond",
         lore: {
             "ja_JP": ["§d全カラーダイヤモンドの中で最も希少とされる「幻の宝石」", "目にした者すら稀な奇跡の結晶"],
             "en_US": ["§dThe 'Phantom Gemstone', rarest of all colored diamonds.", "A miraculous crystal seldom seen by human eyes."]
         }
     },
     {
-        id: "haruneko:tyotwu",
+        id: "bekkei:tyotwu",
         lore: {
             "ja_JP": ["§e本当に存在する世界に一つしかない宝石", "この世界でも極めて稀にしか姿を現さない"],
             "en_US": ["§eA real-world gemstone of which only a single specimen exists.", "Appears only under the rarest circumstances in this world."]
         }
     },
     {
-        id: "haruneko:sagestone",
+        id: "bekkei:sagestone",
         lore: {
             "ja_JP": ["§5人間に不老不死の永遠の生命を与える伝説の石", "§cこの石を発掘した場合は運営に連絡してください"],
             "en_US": ["§5A legendary stone that grants eternal life and immortality.", "§cIf you excavate this stone, please contact the admins."]
@@ -943,7 +943,7 @@ world.afterEvents.entityHitEntity.subscribe((event) => {
 
     if (player.typeId !== "minecraft:player") return;
 
-    if (target.typeId === "haruneko:tool_trade_entity") {
+    if (target.typeId === "bekkei:tool_trade_entity") {
         if (typeof show_form23 === "function") show_form23(player);
     }
 });
@@ -1015,30 +1015,30 @@ server.world.afterEvents.playerBreakBlock.subscribe(ev => {
 
             // 🔴 ① 【最上位・賢者の石】Lv.100以上かつ超低確率
             if (currentLevel >= 100 && Math.random() < 0.0002) {
-                selectedConfig = LORE_ITEMS.find(c => c.id === "haruneko:sagestone");
+                selectedConfig = LORE_ITEMS.find(c => c.id === "bekkei:sagestone");
                 gemName = "賢者の石";
             }
             // 🟠 ② 【超激レア・チョートゥー】Lv.90以上かつ低確率
             else if (currentLevel >= 90 && Math.random() < 0.001) {
-                selectedConfig = LORE_ITEMS.find(c => c.id === "haruneko:tyotwu");
+                selectedConfig = LORE_ITEMS.find(c => c.id === "bekkei:tyotwu");
                 gemName = "チョートゥー";
             }
             // 💎 ③ 通常ガチャ枠（水晶を多めにしつつ、レベルに応じて解放）
             else {
                 let availableGemIds = [
-                    "haruneko:suishou", "haruneko:suishou", "haruneko:suishou", "haruneko:suishou", "haruneko:suishou"
+                    "bekkei:suishou", "bekkei:suishou", "bekkei:suishou", "bekkei:suishou", "bekkei:suishou"
                 ];
 
                 if (currentLevel >= 10) {
-                    availableGemIds.push("haruneko:hotarustone", "haruneko:hotarustone");
+                    availableGemIds.push("bekkei:hotarustone", "bekkei:hotarustone");
                 }
-                if (currentLevel >= 20) availableGemIds.push("haruneko:ganetto");
-                if (currentLevel >= 30) availableGemIds.push("haruneko:topazu");
-                if (currentLevel >= 40) availableGemIds.push("haruneko:akuamarin");
-                if (currentLevel >= 50) availableGemIds.push("haruneko:superdiamond");
-                if (currentLevel >= 60) availableGemIds.push("haruneko:safaia");
-                if (currentLevel >= 70) availableGemIds.push("haruneko:rubi");
-                if (currentLevel >= 80) availableGemIds.push("haruneko:reddiamond");
+                if (currentLevel >= 20) availableGemIds.push("bekkei:ganetto");
+                if (currentLevel >= 30) availableGemIds.push("bekkei:topazu");
+                if (currentLevel >= 40) availableGemIds.push("bekkei:akuamarin");
+                if (currentLevel >= 50) availableGemIds.push("bekkei:superdiamond");
+                if (currentLevel >= 60) availableGemIds.push("bekkei:safaia");
+                if (currentLevel >= 70) availableGemIds.push("bekkei:rubi");
+                if (currentLevel >= 80) availableGemIds.push("bekkei:reddiamond");
 
                 const randIndex = Math.floor(Math.pow(Math.random(), 2.2) * availableGemIds.length);
                 const chosenId = availableGemIds[Math.min(randIndex, availableGemIds.length - 1)];
@@ -1046,11 +1046,11 @@ server.world.afterEvents.playerBreakBlock.subscribe(ev => {
                 selectedConfig = LORE_ITEMS.find(c => c.id === chosenId);
 
                 const nameMap = {
-                    "haruneko:suishou": "水晶", "haruneko:hotarustone": "蛍石",
-                    "haruneko:ganetto": "ガーネット", "haruneko:topazu": "トパーズ",
-                    "haruneko:akuamarin": "アクアマリン", "haruneko:superdiamond": "ダイヤモンド",
-                    "haruneko:safaia": "サファイア", "haruneko:rubi": "ルビー",
-                    "haruneko:reddiamond": "レッドダイヤモンド"
+                    "bekkei:suishou": "水晶", "bekkei:hotarustone": "蛍石",
+                    "bekkei:ganetto": "ガーネット", "bekkei:topazu": "トパーズ",
+                    "bekkei:akuamarin": "アクアマリン", "bekkei:superdiamond": "ダイヤモンド",
+                    "bekkei:safaia": "サファイア", "bekkei:rubi": "ルビー",
+                    "bekkei:reddiamond": "レッドダイヤモンド"
                 };
                 gemName = nameMap[chosenId] || "宝石";
             }
@@ -1066,9 +1066,9 @@ server.world.afterEvents.playerBreakBlock.subscribe(ev => {
                 player.sendMessage(`§b【マイナー能力】地層の奥底から §e${gemName} §bを発見した！`);
                 player.playSound("random.levelup", { volume: 0.6, pitch: 1.4 });
 
-                if (selectedConfig.id === "haruneko:tyotwu") {
+                if (selectedConfig.id === "bekkei:tyotwu") {
                     server.world.sendMessage(`§c§l【速報】§e${player.name} §cが世界に一つだけの激レア宝石 §4【チョートゥー】 §cを発掘しました！`);
-                } else if (selectedConfig.id === "haruneko:sagestone") {
+                } else if (selectedConfig.id === "bekkei:sagestone") {
                     server.world.sendMessage(`§5§l【???】§8地底深くに眠る禁忌の波動が感知されました...`);
                     player.sendMessage(`§4【警告】この石を発掘した場合は速やかに運営に連絡してください。`);
                 }
@@ -1145,7 +1145,7 @@ server.world.afterEvents.playerBreakBlock.subscribe(ev => {
 
 // ---  右クリック（長押し）でスマホ起動 ---
 server.world.afterEvents.itemUse.subscribe(ev => {
-    if (ev.itemStack.typeId === "haruneko:smartphone") {
+    if (ev.itemStack.typeId === "bekkei:smartphone") {
         show_smartphone_menu(ev.source);
     }
 });
@@ -1332,7 +1332,7 @@ world.afterEvents.entityHurt.subscribe((event) => {
 
     // おつかい
     // ※名前は名札（ネームタグ）などで変更した名前、またはスポーンエッグの名前です
-    if (victim.typeId === "haruneko:system_villager" && victim.nameTag === "おつかい掲示板") {
+    if (victim.typeId === "bekkei:system_villager" && victim.nameTag === "おつかい掲示板") {
         // マイクラBEの仕様上、ダメージ処理のTickとUIの描画が重なるとフォームが閉じてしまうバグがあるため、
         // system.run を使って次のTick（一瞬遅らせて）安全にメニューを開きます
         system.run(() => {
@@ -1349,7 +1349,7 @@ world.afterEvents.entityHurt.subscribe((event) => {
     }
     // 転職
         // 転職NPCの殴り判定大復活！
-    if (victim.typeId === "haruneko:system_villager" && victim.nameTag === "転職") {
+    if (victim.typeId === "bekkei:system_villager" && victim.nameTag === "転職") {
         system.run(() => {
             // 叩いたプレイヤーに対してギルド転職画面を起動
             if (typeof show_job_menu === "function") {
@@ -1364,7 +1364,7 @@ world.afterEvents.entityHurt.subscribe((event) => {
     }
 
     // マイカラン
-    if (victim.typeId === "haruneko:system_villager" && victim.nameTag === "マイカラン") {
+    if (victim.typeId === "bekkei:system_villager" && victim.nameTag === "マイカラン") {
         // マイクラBEの仕様上、ダメージ処理のTickとUIの描画が重なるとフォームが閉じてしまうバグがあるため、
         // system.run を使って次のTick（一瞬遅らせて）安全にメニューを開きます
         system.run(() => {
@@ -1420,7 +1420,7 @@ system.runInterval(() => {
     // 💡 リストの中にいるプレイヤーを1人ずつ「player」に取り出して繰り返す
     for (const player of players) {
         // 1人ずつのplayerに対して実行するので、@sがそのプレイヤーを指すようになります
-        player.runCommand(`give @s haruneko:play_coin`);
+        player.runCommand(`give @s bekkei:play_coin`);
         player.sendMessage(`§l§4[運営]§eたくさんプレイしてくれてありがとう！君にはプレイコインを上げよう！`);
     }
 }, 6000); // ※ 20 は 1秒（20Tick）ごとのループになります
@@ -1504,8 +1504,8 @@ for (const player of world.getAllPlayers()) {
         player.runCommand("give @s bread 64");
         player.runCommand("give @s bread 64");
 
-        player.runCommand("give @s haruneko:1000yen 2");
-        player.runCommand("give @s haruneko:smartphone");
+        player.runCommand("give @s bekkei:1000yen 2");
+        player.runCommand("give @s bekkei:smartphone");
         player.runCommand("give @s white_shulker_box");
 
         addMoney(player, 3000)
@@ -1534,24 +1534,24 @@ system.runInterval(() => {
 
         // 1つ目の椅子の座標チェックと召喚
         const hasBench1 = overworld.getEntities({
-            type: "haruneko:bench",
+            type: "bekkei:bench",
             location: { x: 100037, y: 100, z: 100059 },
             volume: { x: 1, y: 1, z: 1 }
         }).length > 0;
 
         if (!hasBench1) {
-            overworld.runCommand("summon haruneko:bench 100037 100 100059 0 0");
+            overworld.runCommand("summon bekkei:bench 100037 100 100059 0 0");
         }
 
         // 2つ目の椅子の座標チェックと召喚
         const hasBench2 = overworld.getEntities({
-            type: "haruneko:bench",
+            type: "bekkei:bench",
             location: { x: 100041, y: 100, z: 100059 },
             volume: { x: 1, y: 1, z: 1 }
         }).length > 0;
 
         if (!hasBench2) {
-            overworld.runCommand("summon haruneko:bench 100041 100 100059 0 0");
+            overworld.runCommand("summon bekkei:bench 100041 100 100059 0 0");
         }
     } catch (e) {
         // ワールド読み込み時の一瞬のエラーを安全に受け流す保険
@@ -1605,16 +1605,16 @@ const warpArgs = ["rtp", "shigen", "hub", "lobby", "casino"];
 const waitTime = 3;
 
 system.beforeEvents.startup.subscribe(ev => {
-    ev.customCommandRegistry.registerEnum("haruneko:warparg", warpArgs);
+    ev.customCommandRegistry.registerEnum("bekkei:warparg", warpArgs);
     ev.customCommandRegistry.registerCommand(
         {
-            name: "haruneko:warp",
+            name: "bekkei:warp",
             description: "指定した場所にテレポートします - §b構文/warp <場所>§r場所一覧 shigen/rtp 資源 hub/robby ハブ casino カジノ",
             permissionLevel: CommandPermissionLevel.Any,
             cheatsRequired: false,
             mandatoryParameters: [
                 {
-                    name: "haruneko:warparg",
+                    name: "bekkei:warparg",
                     type: server.CustomCommandParamType.Enum
                 }
             ],
@@ -1665,7 +1665,7 @@ system.beforeEvents.startup.subscribe(ev => {
 
     ev.customCommandRegistry.registerCommand(
         {
-            name: "haruneko:shigen",
+            name: "bekkei:shigen",
             description: "資源ワールドのRTP（ショートカット） - §b構文/shigen",
             permissionLevel: CommandPermissionLevel.Any,
             cheatsRequired: false,
@@ -1692,7 +1692,7 @@ system.beforeEvents.startup.subscribe(ev => {
 
     ev.customCommandRegistry.registerCommand(
         {
-            name: "haruneko:hub",
+            name: "bekkei:hub",
             description: "ハブにテレポートします（ショートカット） - §b構文/hub",
             permissionLevel: CommandPermissionLevel.Any,
             cheatsRequired: false,
@@ -1718,7 +1718,7 @@ system.beforeEvents.startup.subscribe(ev => {
     );
     /*ev.customCommandRegistry.registerCommand(
         {
-            name: "haruneko:casino",
+            name: "bekkei:casino",
             description: "カジノにテレポートします（ショートカット）",
             permissionLevel: CommandPermissionLevel.Any,
             cheatsRequired: false,
@@ -1741,11 +1741,6 @@ system.beforeEvents.startup.subscribe(ev => {
         }
     )*/
 });
-//タグの名前を共通の変数にしておく
-export const CAM_TAG = "in_cinematic_camera";
-
-
-
 /**
  * カメラ演出を終了（解除）する関数
  */
@@ -1753,14 +1748,14 @@ function endCinematicCamera(player) {
     // 1. タグを消去
     player.removeTag(CAM_TAG);
 
-    // 2. 【戻るときの調整】一人称視点（元の視点）に向けて「1.5秒」かけて滑らかに動いて戻る
-    player.runCommand(`camera @s set minecraft:first_person ease 1 in_out_quad`);
+    // 2. 一人称視点へ素早く戻す
+    player.runCommand(`camera @s set minecraft:first_person ease 0.2 in_out_quad`);
 
-    // 3. 移動が終わる30ティック（1.5秒）後に完全にカメラをクリア
+    // 3. カメラの移動完了後に設定をクリア
     system.runTimeout(() => {
         player.camera.clear();
         player.runCommand(`title @s actionbar §aゲームスタート！§r`);
-    }, 30);
+    }, 4);
 }
 
 // ─── 【常に監視】スニーク判定 ＆ 自作の発光エフェクト ───
@@ -1790,7 +1785,7 @@ system.runInterval(() => {
 // カスタムコマンド登録 (bank)
 server.system.beforeEvents.startup.subscribe(ev => {
     ev.customCommandRegistry.registerCommand({
-        name: "haruneko:view",
+        name: "bekkei:view",
         description: "現在地から150ブロック上の高さから見渡す - §b構文/view キャンセル方法 しゃがむ",
         permissionLevel: server.CommandPermissionLevel.Any,
         mandatoryParameters: [],
@@ -1828,7 +1823,7 @@ world.afterEvents.entityHitEntity.subscribe((event) => {
     if (!selectedItem) return;
 
     // 指定武器でなければ終了
-    if (selectedItem.typeId !== "haruneko:messhintou") return;
+    if (selectedItem.typeId !== "bekkei:messhintou") return;
 
     // 基本ダメージ
     let damage = 5;
@@ -2028,21 +2023,21 @@ function tRotX_Fix(x) {
 server.system.beforeEvents.startup.subscribe(ev => {
     const intParamType = server.CustomCommandParamType.Int || server.CustomCommandParamType.Integer;
 
-    ev.customCommandRegistry.registerEnum("haruneko:homeselect", ["set", "warp", "menu", "1", "2", "3", "4", "5"]);
+    ev.customCommandRegistry.registerEnum("bekkei:homeselect", ["set", "warp", "menu", "1", "2", "3", "4", "5"]);
 
     ev.customCommandRegistry.registerCommand({
-        name: "haruneko:home",
-        description: "ホームコマンド - §b構文/haruneko:home <1-5|menu>§r または §b/haruneko:home set <1-5>",
+        name: "bekkei:home",
+        description: "ホームコマンド - §b構文/bekkei:home <1-5|menu>§r または §b/bekkei:home set <1-5>",
         permissionLevel: server.CommandPermissionLevel.Any,
         mandatoryParameters: [
             {
-                name: "haruneko:homeselect",
+                name: "bekkei:homeselect",
                 type: server.CustomCommandParamType.Enum
             }
         ],
         optionalParameters: [
             {
-                name: "haruneko:homenumber",
+                name: "bekkei:homenumber",
                 type: intParamType
             }
         ],
@@ -2079,7 +2074,7 @@ server.system.beforeEvents.startup.subscribe(ev => {
         const isUnlocked = (cmdSlot <= 3) || (player.getDynamicProperty(lockKey) === true);
 
         if (!isUnlocked) {
-            player.sendMessage(`§c[Home] スロット ${cmdSlot} はロックされています。メニュー画面（/haruneko:home menu）から枠を購入して解放してください。`);
+            player.sendMessage(`§c[Home] スロット ${cmdSlot} はロックされています。メニュー画面（/bekkei:home menu）から枠を購入して解放してください。`);
             return;
         }
 
@@ -2719,7 +2714,7 @@ const currentDayName = dayOfWeekNames[dayOfWeekNum];
 
 
 // 発動条件にするアイテムのID
-const TRIGGER_ITEM_ID = "haruneko:halloween_scythe";
+const TRIGGER_ITEM_ID = "bekkei:halloween_scythe";
 // 索敵範囲（マス）
 const SEARCH_RADIUS = 25;
 world.afterEvents.itemUse.subscribe((event) => {
@@ -3298,7 +3293,7 @@ system.runInterval(() => {
 // 設定
 // ==========================================
 
-const TARGET_ITEM_ID = "haruneko:momiji_ougi";
+const TARGET_ITEM_ID = "bekkei:momiji_ougi";
 
 const LEAF_PARTICLE = "minecraft:cherry_leaves_particle"; // 桜の葉になってます。必要に応じて変更してください
 
@@ -3709,9 +3704,9 @@ system.runInterval(() => {
             const pName = player.name;
 
             // ----------------------------------------------------
-            // ★ 手に「haruneko:halloween_scythe」を持っている場合
+            // ★ 手に「bekkei:halloween_scythe」を持っている場合
             // ----------------------------------------------------
-            if (item && item.typeId === "haruneko:halloween_scythe") {
+            if (item && item.typeId === "bekkei:halloween_scythe") {
 
                 if (!scytheSpawnState.has(pName)) {
                     scytheSpawnState.set(pName, false);
@@ -3773,8 +3768,8 @@ system.runInterval(() => {
             // ----------------------------------------------------
             else {
                 if (scytheSpawnState.has(pName) && scytheSpawnState.get(pName) === true) {
-                    player.runCommand(`execute at @e[name="End_${pName}"] as @e[name="End_${pName}"] run execute if entity @s[hasitem={location=slot.weapon.mainhand,slot=0,item=haruneko:halloween_scythe}] run give @p haruneko:halloween_scythe`)
-                    player.runCommand(`execute at @e[name="Hal_${pName}"] as @e[name="Hal_${pName}"] run execute if entity @s[hasitem={location=slot.weapon.mainhand,slot=0,item=haruneko:halloween_scythe}] run give @p haruneko:halloween_scythe`)
+                    player.runCommand(`execute at @e[name="End_${pName}"] as @e[name="End_${pName}"] run execute if entity @s[hasitem={location=slot.weapon.mainhand,slot=0,item=bekkei:halloween_scythe}] run give @p bekkei:halloween_scythe`)
+                    player.runCommand(`execute at @e[name="Hal_${pName}"] as @e[name="Hal_${pName}"] run execute if entity @s[hasitem={location=slot.weapon.mainhand,slot=0,item=bekkei:halloween_scythe}] run give @p bekkei:halloween_scythe`)
                     player.runCommand(`tp @e[name="End_${pName}"] ~ -100 ~`);
                     player.runCommand(`tp @e[name="Hal_${pName}"] ~ -100 ~`);
                     player.runCommand(`kill @e[name="End_${pName}"]`);
@@ -3810,7 +3805,7 @@ world.afterEvents.playerBreakBlock.subscribe((eventData) => {
                 const pName = eventData.player ? eventData.player.name : "未知のプレイヤー";
 
                 // 伝説の「もみじ扇」を座標にスポーン
-                dimension.spawnItem(new ItemStack("haruneko:momiji_ougi", 1), {
+                dimension.spawnItem(new ItemStack("bekkei:momiji_ougi", 1), {
                     x: location.x + 0.5,
                     y: location.y + 0.5,
                     z: location.z + 0.5
@@ -3877,10 +3872,10 @@ system.runInterval(() => {
 
     text += "§7------------------------§r";
 
-    // 4. 【修正】'haruneko:text' かつ 'money_top' タグがついているエンティティのみに絞り込む
+    // 4. 【修正】'bekkei:text' かつ 'money_top' タグがついているエンティティのみに絞り込む
     const allEntities = world.getDimension("overworld").getEntities();
     const targetRankings = allEntities.filter(entity =>
-        entity.typeId === "haruneko:text" && entity.hasTag("money_top")
+        entity.typeId === "bekkei:text" && entity.hasTag("money_top")
     );
 
     // 対象の看板だけにテキストを書き込み
@@ -3950,7 +3945,7 @@ system.runInterval(() => {
     // 4. 対象エンティティの取得と反映
     const allEntities = world.getDimension("overworld").getEntities();
     const targetRankings = allEntities.filter(entity =>
-        entity.typeId === "haruneko:text" && entity.hasTag("play_timer_top")
+        entity.typeId === "bekkei:text" && entity.hasTag("play_timer_top")
     );
 
     for (const entity of targetRankings) {
@@ -4015,11 +4010,11 @@ system.runInterval(() => {
             const hasHubTag = entity.hasTag("hub");
             const isDroppedItem = entity.typeId === "minecraft:item";
 
-            // ★【追加】プレイヤーのショップ看板（haruneko:text）なら絶対に消さない
-            const isShopText = entity.typeId === "haruneko:text";
-            const isslotentity = entity.typeId === "haruneko:slotentity";
+            // ★【追加】プレイヤーのショップ看板（bekkei:text）なら絶対に消さない
+            const isShopText = entity.typeId === "bekkei:text";
+            const isslotentity = entity.typeId === "bekkei:slotentity";
             const isArmorStand = entity.typeId === "minecraft:armor_stand";
-            const isbench = entity.typeId === "haruneko:bench";
+            const isbench = entity.typeId === "bekkei:bench";
 
             // 上記のどれにも当てはまらない場合のみ消去
             if (!isPlayer && !hasHubTag && !isDroppedItem && !isShopText && !isslotentity && !isArmorStand && !isbench)  {
@@ -4323,7 +4318,7 @@ server.world.afterEvents.playerBreakBlock.subscribe(ev => {
 // 🌟 【運営者用設定：レシピ＆給付XPオブジェクト】
 export const CRAFT_RECIPES = [
     {
-        id: "haruneko:gacha_ticket",
+        id: "bekkei:gacha_ticket",
         name: "ガチャチケット",
         description: "スタートダッシュ！ガチャを回せる特製チケット",
         giveXp: 15,
@@ -4335,7 +4330,7 @@ export const CRAFT_RECIPES = [
         texname: "textures/items/gacha_ticket"
     },
     {
-        id: "haruneko:stone_breaker",
+        id: "bekkei:stone_breaker",
         name: "ストーンブレイカー",
         description: "サバイバルの資材集めを過去にする幻の採掘ツール",
         giveXp: 2000,
@@ -4348,7 +4343,7 @@ export const CRAFT_RECIPES = [
         texname: "textures/items/stone_breaker"
     },
     {
-        id: "haruneko:orestaff",
+        id: "bekkei:orestaff",
         name: "§l§4鉱§1石§b杖§r（§l§4こう§1せき§bじょう§r）",
         description: "§9大地の奥深くに眠る無数の鉱石と魔力が融合し誕生せし神秘の宝杖。",
         giveXp: 10000,
@@ -4363,7 +4358,7 @@ export const CRAFT_RECIPES = [
         texname: "textures/items/orestaff"
     },
     {
-        id: "haruneko:messhintou",
+        id: "bekkei:messhintou",
         name: "滅震刀 (めっしんとう)",
         description: "かつて大地を断ち割ったとされる伝説の妖刀",
         giveXp: 10000,
@@ -4376,10 +4371,10 @@ export const CRAFT_RECIPES = [
         texname: "textures/items/destructionseismic_sword"
     }
 ];
-// 🌟 /haruneko:craft カスタムコマンドの公式起動処理
+// 🌟 /bekkei:craft カスタムコマンドの公式起動処理
 server.system.beforeEvents.startup.subscribe(ev => {
     ev.customCommandRegistry.registerCommand({
-        name: "haruneko:craft",
+        name: "bekkei:craft",
         description: "§b限定アイテムを製造してクラフターXPを溜めます (クラフター専用) - §b構文/craft",
         permissionLevel: server.CommandPermissionLevel.Any,
         mandatoryParameters: [],
@@ -4578,10 +4573,10 @@ const ptRequests = new Map();
 server.system.beforeEvents.startup.subscribe(ev => {
 
     // ==========================================
-    // PT統合コマンド (/haruneko:pt <アクション> <相手のゲーマータグ>)
+    // PT統合コマンド (/bekkei:pt <アクション> <相手のゲーマータグ>)
     // ==========================================
     ev.customCommandRegistry.registerCommand({
-        name: "haruneko:pt",
+        name: "bekkei:pt",
         description: "プレイヤーテレポート(PT)の申請・承認・拒否などを行います - §b構文/pt <アクション> <ゲーマータグ>§rアクション一覧 ask 申請を送る accept 承認 deny 拒否",
         permissionLevel: server.CommandPermissionLevel.Any,
         mandatoryParameters: [
@@ -4635,7 +4630,7 @@ server.system.beforeEvents.startup.subscribe(ev => {
                 player.playSound("random.pop", { volume: 0.5, pitch: 1.2 });
 
                 targetPlayer.sendMessage(`§a[PT] §e${player.name}§f からプレイヤーテレポート申請が届いています。`);
-                targetPlayer.sendMessage(`§a[PT] 許可する場合は §b/haruneko:pt accept ${player.name} §fを実行してください。`);
+                targetPlayer.sendMessage(`§a[PT] 許可する場合は §b/bekkei:pt accept ${player.name} §fを実行してください。`);
                 targetPlayer.playSound("random.click", { volume: 1.0, pitch: 1.0 });
 
                 // 60秒後に自動的に申請をタイムアウトさせる
@@ -4779,7 +4774,7 @@ function removePlayerItems(player, itemId, amount) {
 // --- Dynamic Properties でショップデータを管理 ---
 function loadShops() {
     try {
-        const data = world.getDynamicProperty("haruneko:custom_shops");
+        const data = world.getDynamicProperty("bekkei:custom_shops");
         if (data) return JSON.parse(data);
     } catch (e) {}
     return [];
@@ -4787,7 +4782,7 @@ function loadShops() {
 
 function saveShops(shops) {
     try {
-        world.setDynamicProperty("haruneko:custom_shops", JSON.stringify(shops));
+        world.setDynamicProperty("bekkei:custom_shops", JSON.stringify(shops));
     } catch (e) {}
 }
 
@@ -4797,7 +4792,7 @@ const lastPlacedBlocks = new Map();
 // --- カスタムコマンド登録 (/shop) ---
 system.beforeEvents.startup.subscribe(ev => {
     ev.customCommandRegistry.registerCommand({
-        name: "haruneko:shop",
+        name: "bekkei:shop",
         description: "自分のショップの在庫やお金管理ができます - §b構文/shop",
         permissionLevel: 0,
         mandatoryParameters: [],
@@ -4817,7 +4812,7 @@ world.afterEvents.playerPlaceBlock.subscribe((event) => {
     const block = event.block;
     const player = event.player;
 
-    if (block.typeId === "haruneko:shop") {
+    if (block.typeId === "bekkei:shop") {
         lastPlacedBlocks.set(player.id, block);
         openShopSelectList(player); // 置いたときは「どのショップを紐付けるか」を選ぶ
     }
@@ -4827,7 +4822,7 @@ world.afterEvents.playerPlaceBlock.subscribe((event) => {
 world.beforeEvents.playerBreakBlock.subscribe((event) => {
     const block = event.block;
 
-    if (block.typeId === "haruneko:shop") {
+    if (block.typeId === "bekkei:shop") {
         const dim = block.dimension;
         const loc = {
             x: block.location.x,
@@ -4851,7 +4846,7 @@ world.beforeEvents.playerBreakBlock.subscribe((event) => {
                 const tags = entity.getTags();
                 const hasShopTag = tags.some(tag => tag.endsWith("_shop") || tag.includes("_shop"));
 
-                if (entity.typeId === "haruneko:text" && hasShopTag) {
+                if (entity.typeId === "bekkei:text" && hasShopTag) {
                     try {
                         entity.remove();
                     } catch (e) {}
@@ -4868,7 +4863,7 @@ world.beforeEvents.playerBreakBlock.subscribe((event) => {
 });
 
 system.beforeEvents.startup.subscribe((initEvent) => {
-    initEvent.blockComponentRegistry.registerCustomComponent("haruneko:shop_interact", {
+    initEvent.blockComponentRegistry.registerCustomComponent("bekkei:shop_interact", {
         onPlayerInteract(event) {
             const player = event.player;
             const block = event.block;
@@ -5129,7 +5124,7 @@ function spawnShopEntity(player, shopData, block) {
     const entityName = `${shopData.name} §8[${typeText}] §f品: ${shopData.itemId} §e価格: ${shopData.price}円`;
 
     try {
-        const entity = dim.spawnEntity("haruneko:text", loc);
+        const entity = dim.spawnEntity("bekkei:text", loc);
         entity.nameTag = entityName;
 
         const playerName = player.name.replace(/\s+/g, "_");
@@ -5240,7 +5235,7 @@ function openShopTradeModal(player, shopData) {
 }
 
 world.afterEvents.itemUse.subscribe(evd => {
-	if (evd.itemStack.typeId !== `haruneko:debugstick`) return;
+	if (evd.itemStack.typeId !== `bekkei:debugstick`) return;
 	primaryMenu(evd.source);
 });
 function primaryMenu(player) {
@@ -5772,7 +5767,7 @@ export function pokermainmenu(player, cost = DEFAULT_COST) {
 // カスタムコマンド登録 (bank)
 server.system.beforeEvents.startup.subscribe(ev => {
     ev.customCommandRegistry.registerCommand({
-        name: "haruneko:poker",
+        name: "bekkei:poker",
         description: "ソロポーカーを始めます - §b構文/poker <かけ額>",
         permissionLevel: server.CommandPermissionLevel.Any,
         mandatoryParameters: [],
@@ -5799,16 +5794,16 @@ server.system.beforeEvents.startup.subscribe(ev => {
 
 server.system.beforeEvents.startup.subscribe(ev => {
     // 1. ブラックジャックのモード選択肢をEnumとして登録
-    ev.customCommandRegistry.registerEnum("haruneko:blackjack_mode", ["normal", "high_risk", "low_target"]);
+    ev.customCommandRegistry.registerEnum("bekkei:blackjack_mode", ["normal", "high_risk", "low_target"]);
 
     ev.customCommandRegistry.registerCommand({
-        name: "haruneko:blackjack",
+        name: "bekkei:blackjack",
         description: "ブラックジャックを始めます - §b構文/blackjack [かけ額] [モード]",
         permissionLevel: server.CommandPermissionLevel.Any,
         mandatoryParameters: [],
         optionalParameters: [
             { name: "cost", type: CustomCommandParamType.Integer },
-            { name: "mode", type: CustomCommandParamType.Enum, enumName: "haruneko:blackjack_mode" } // Enumを指定
+            { name: "mode", type: CustomCommandParamType.Enum, enumName: "bekkei:blackjack_mode" } // Enumを指定
         ],
     }, (origin, cost, mode) => {
         const player = origin.sourceEntity;
@@ -6216,9 +6211,9 @@ system.runInterval(() => {
                 }
             }
 
-            // haruneko:bump_ingot を1個付与（満杯なら足元にドロップ）
+            // bekkei:bump_ingot を1個付与（満杯なら足元にドロップ）
             try {
-                const item = new ItemStack("haruneko:bump_ingot", 1);
+                const item = new ItemStack("bekkei:bump_ingot", 1);
                 const container = player.getComponent("minecraft:inventory")?.container;
                 if (container) {
                     const leftover = container.addItem(item);
@@ -6235,7 +6230,7 @@ system.runInterval(() => {
     }
 }, 20);
 system.beforeEvents.startup.subscribe((startupEvent) => {
-    startupEvent.itemComponentRegistry.registerCustomComponent("haruneko:break_tools", {
+    startupEvent.itemComponentRegistry.registerCustomComponent("bekkei:break_tools", {
         onMineBlock(customEvent) {
             const { itemStack, source } = customEvent;
             if (!itemStack || !source) return;

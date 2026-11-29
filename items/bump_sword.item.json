@@ -2,7 +2,7 @@
 	"format_version": "1.20.50",
 	"minecraft:item": {
 		"description": {
-			"identifier": "haruneko:bump_sword",
+			"identifier": "bekkei:bump_sword",
 			"menu_category": {
 				"category": "equipment",
 				"group": "itemGroup.name.sword"

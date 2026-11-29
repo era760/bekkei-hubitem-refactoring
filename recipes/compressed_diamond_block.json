@@ -2,7 +2,7 @@
     "format_version": "1.20.10",
     "minecraft:recipe_shaped": {
         "description": {
-            "identifier": "haruneko:compressed_diamond_block"
+            "identifier": "bekkei:compressed_diamond_block"
         },
         "tags": [
             "crafting_table"
@@ -23,7 +23,7 @@
             }
         ],
         "result": {
-            "item": "haruneko:compressed_diamond_block"
+            "item": "bekkei:compressed_diamond_block"
         }
     }
 }

@@ -2,7 +2,7 @@
 	"format_version": "1.20.50",
 	"minecraft:item": {
 		"description": {
-			"identifier": "haruneko:god_sword",
+			"identifier": "bekkei:god_sword",
 			"menu_category": {
 				"category": "equipment",
 				"group": "itemGroup.name.sword"

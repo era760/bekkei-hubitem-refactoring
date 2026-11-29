@@ -2,7 +2,7 @@
 	"format_version": "1.21.10",
 	"minecraft:item": {
 		"description": {
-			"identifier": "haruneko:frozen_rod",
+			"identifier": "bekkei:frozen_rod",
 			"menu_category": {
 				"category": "equipment",
 				"group": "itemGroup.name.sword"
@@ -12,8 +12,8 @@
 			"minecraft:max_stack_size": 1,
 			"minecraft:icon": "frozen_rod",
 			"minecraft:damage": 2,
-			"minecraft:custom_components": ["haruneko:frozen_skill"],
-			
+			"minecraft:custom_components": ["bekkei:frozen_skill"],
+
 			"minecraft:can_destroy_in_creative": false,
 			"minecraft:cooldown": {
 				"type": "use",
