@@ -2,7 +2,7 @@
 	"format_version": "1.21.130",
 	"minecraft:item": {
 		"description": {
-			"identifier": "haruneko:No.2",
+			"identifier": "bekkei:No.2",
 			"menu_category": {
                 "category": "items"
             }
@@ -13,7 +13,7 @@
 			"minecraft:icon": {
 				"textures": {
 					"default": "2"
-				}			
+				}
 			},
 			"minecraft:display_name": {
 				"value": "No.2"

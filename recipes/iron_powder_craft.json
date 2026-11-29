@@ -2,7 +2,7 @@
     "format_version": "1.20.10",
     "minecraft:recipe_shaped": {
         "description": {
-            "identifier": "haruneko:raw_iron_dust"
+            "identifier": "bekkei:raw_iron_dust"
         },
         "tags": [
             "crafting_table"
@@ -21,7 +21,7 @@
             }
         ],
         "result": {
-            "item": "haruneko:raw_iron_dust",
+            "item": "bekkei:raw_iron_dust",
             "count": 32
         }
     }

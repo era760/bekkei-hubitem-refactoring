@@ -2,7 +2,7 @@
 	"format_version": "1.21.130",
 	"minecraft:item": {
 		"description": {
-			"identifier": "haruneko:level_book",
+			"identifier": "bekkei:level_book",
 			"menu_category": {
                 "category": "items"
             }

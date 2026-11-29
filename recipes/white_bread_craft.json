@@ -2,7 +2,7 @@
     "format_version": "1.20.10",
     "minecraft:recipe_shaped": {
         "description": {
-            "identifier": "haruneko:white_bread"
+            "identifier": "bekkei:white_bread"
         },
         "tags": [
             "crafting_table"
@@ -26,7 +26,7 @@
             }
         ],
         "result": {
-            "item": "haruneko:white_bread"
+            "item": "bekkei:white_bread"
         }
     }
 }

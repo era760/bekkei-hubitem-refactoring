@@ -16,24 +16,24 @@ function getRealDateString() {
 const REGULAR_REWARD = {
     message: "§a【通常ログボ】ガチャチケット ×1 を受け取りました！",
     reward: (player) => {
-        player.runCommand("give @s haruneko:gacha_ticket 1");
+        player.runCommand("give @s bekkei:gacha_ticket 1");
     }
 };
 const SUMMER_EVENT_REWARDS = {
-    1: { name: "ガチャチケット×1", msg: "ガチャチケット×1 を受け取りました！", reward: p => p.runCommand("give @s haruneko:gacha_ticket 1") },
+    1: { name: "ガチャチケット×1", msg: "ガチャチケット×1 を受け取りました！", reward: p => p.runCommand("give @s bekkei:gacha_ticket 1") },
     2: { name: "パン×16", msg: "パン×16 を受け取りました！", reward: p => p.runCommand("give @s bread 16") },
     3: { name: "鉄インゴット×8", msg: "鉄インゴット×8 を受け取りました！", reward: p => p.runCommand("give @s iron_ingot 8") },
     4: { name: "金インゴット×4", msg: "金インゴット×4 を受け取りました！", reward: p => p.runCommand("give @s gold_ingot 4") },
     5: { name: "ダイヤ×2", msg: "ダイヤ×2 を受け取りました！", reward: p => p.runCommand("give @s diamond 2") },
     6: { name: "エメラルド×4", msg: "エメラルド×4 を受け取りました！", reward: p => p.runCommand("give @s emerald 4") },
-    7: { name: "ガチャチケット×3", msg: "ガチャチケット×3 を受け取りました！", reward: p => p.runCommand("give @s haruneko:gacha_ticket 3") },
+    7: { name: "ガチャチケット×3", msg: "ガチャチケット×3 を受け取りました！", reward: p => p.runCommand("give @s bekkei:gacha_ticket 3") },
     8: { name: "ステーキ×16", msg: "ステーキ×16 を受け取りました！", reward: p => p.runCommand("give @s cooked_beef 16") },
     9: { name: "金のリンゴ×2", msg: "金のリンゴ×2 を受け取りました！", reward: p => p.runCommand("give @s golden_apple 2") },
     10: { name: "エンダーパール×4", msg: "エンダーパール×4 を受け取りました！", reward: p => p.runCommand("give @s ender_pearl 4") },
     11: { name: "ネザライトスクラップ×1", msg: "ネザライトスクラップ×1 を受け取りました！", reward: p => p.runCommand("give @s netherite_scrap 1") },
     12: { name: "ダイヤ×4", msg: "ダイヤ×4 を受け取りました！", reward: p => p.runCommand("give @s diamond 4") },
-    13: { name: "特製チケット×2", msg: "特製チケット×2 を受け取りました！", reward: p => p.runCommand("give @s haruneko:summergacha_ticket 2") },
-    14: { name: "神引きチケット×5", msg: "ガチャチケット×5 を受け取りました！完走おめでとう！", reward: p => p.runCommand("give @s haruneko:gacha_ticket 5") },
+    13: { name: "特製チケット×2", msg: "特製チケット×2 を受け取りました！", reward: p => p.runCommand("give @s bekkei:summergacha_ticket 2") },
+    14: { name: "神引きチケット×5", msg: "ガチャチケット×5 を受け取りました！完走おめでとう！", reward: p => p.runCommand("give @s bekkei:gacha_ticket 5") },
 };
 function giveStarterReward(player, day) {
     if (day === 1)
@@ -79,10 +79,10 @@ function show_reward_list(player, _starterStreak, _celebrateStreak, _summerStrea
 }
 export function show_bonus_menu(player) {
     const todayStr = getRealDateString();
-    const lastClaimDate = String(player.getDynamicProperty("haruneko:last_claim_date") ?? "");
-    const starterStreak = Number(player.getDynamicProperty("haruneko:starter_streak") ?? 0);
-    const celebrateStreak = Number(player.getDynamicProperty("haruneko:celebrate_streak") ?? 0);
-    const summerStreak = Number(player.getDynamicProperty("haruneko:summer_streak") ?? 0);
+    const lastClaimDate = String(player.getDynamicProperty("bekkei:last_claim_date") ?? "");
+    const starterStreak = Number(player.getDynamicProperty("bekkei:starter_streak") ?? 0);
+    const celebrateStreak = Number(player.getDynamicProperty("bekkei:celebrate_streak") ?? 0);
+    const summerStreak = Number(player.getDynamicProperty("bekkei:summer_streak") ?? 0);
     const isAlreadyClaimed = (lastClaimDate === todayStr);
     const isAllCompleted = (starterStreak >= STARTER_MAX_DAYS && celebrateStreak >= CELEBRATE_MAX_DAYS && summerStreak >= SUMMER_MAX_DAYS);
     const form = new ActionFormData();
@@ -120,13 +120,13 @@ export function show_bonus_menu(player) {
                 const targetDay = starterStreak + 1;
                 giveStarterReward(player, targetDay);
                 player.sendMessage(`§e[初心者] ${targetDay}日目の報酬を獲得しました。`);
-                player.setDynamicProperty("haruneko:starter_streak", targetDay);
+                player.setDynamicProperty("bekkei:starter_streak", targetDay);
             }
             if (celebrateStreak < CELEBRATE_MAX_DAYS) {
                 const targetDay = celebrateStreak + 1;
                 giveCelebrateReward(player, targetDay);
                 player.sendMessage(`§e[公開記念] ${targetDay}日目の報酬を獲得しました。`);
-                player.setDynamicProperty("haruneko:celebrate_streak", targetDay);
+                player.setDynamicProperty("bekkei:celebrate_streak", targetDay);
             }
             if (summerStreak < SUMMER_MAX_DAYS) {
                 const targetDay = summerStreak + 1;
@@ -134,9 +134,9 @@ export function show_bonus_menu(player) {
                 const item = SUMMER_EVENT_REWARDS[targetDay];
                 if (item)
                     player.sendMessage(`§e[秋ログボ] ${targetDay}日目：${item.msg}`);
-                player.setDynamicProperty("haruneko:summer_streak", targetDay);
+                player.setDynamicProperty("bekkei:summer_streak", targetDay);
             }
-            player.setDynamicProperty("haruneko:last_claim_date", todayStr);
+            player.setDynamicProperty("bekkei:last_claim_date", todayStr);
             player.sendMessage("§a本日のログインボーナスをすべて受け取りました！");
             player.playSound("random.levelup");
         }
@@ -151,8 +151,8 @@ export function show_bonus_menu(player) {
 export function execute_gacha_1(player) {
     const equipment = player.getComponent("minecraft:equippable");
     const mainHandItem = equipment?.getEquipment("Mainhand");
-    const isSummerTicket = (mainHandItem && mainHandItem.typeId === "haruneko:summergacha_ticket");
-    const isNormalTicket = (mainHandItem && mainHandItem.typeId === "haruneko:gacha_ticket");
+    const isSummerTicket = (mainHandItem && mainHandItem.typeId === "bekkei:summergacha_ticket");
+    const isNormalTicket = (mainHandItem && mainHandItem.typeId === "bekkei:gacha_ticket");
     const hasTicketInHand = Boolean(isSummerTicket || isNormalTicket);
     const form = new ActionFormData();
     form.title(" 夏イベントガチャ");
@@ -177,9 +177,9 @@ export function execute_gacha_1(player) {
         let useTicket = false;
         let usedTicketName = "";
         const currentMainHand = equipment?.getEquipment("Mainhand");
-        if (currentMainHand && (currentMainHand.typeId === "haruneko:summergacha_ticket" || currentMainHand.typeId === "haruneko:gacha_ticket")) {
+        if (currentMainHand && (currentMainHand.typeId === "bekkei:summergacha_ticket" || currentMainHand.typeId === "bekkei:gacha_ticket")) {
             useTicket = true;
-            usedTicketName = currentMainHand.typeId === "haruneko:summergacha_ticket" ? "夏イベ特製チケット" : "ガチャチケット";
+            usedTicketName = currentMainHand.typeId === "bekkei:summergacha_ticket" ? "夏イベ特製チケット" : "ガチャチケット";
         }
         if (useTicket && currentMainHand) {
             if (currentMainHand.amount > 1) {
@@ -207,12 +207,12 @@ export function execute_gacha_1(player) {
             player.removeTag("gacha_rolling");
             const random = Math.floor(Math.random() * 100);
             if (random < 1) {
-                player.runCommand("give @s haruneko:messhintou 1");
+                player.runCommand("give @s bekkei:messhintou 1");
                 player.runCommand("playsound random.levelup @s ~ ~ ~ 1 0.5");
                 world.sendMessage(`§6【 神 引 報 】 §e${player.name} がガチャから 『滅震刀』 を引き当てた！`);
             }
             else if (random < 26) {
-                player.runCommand("give @s haruneko:summergacha_ticket 1");
+                player.runCommand("give @s bekkei:summergacha_ticket 1");
                 player.runCommand("playsound random.orb @s ~ ~ ~ 1 1.2");
                 player.sendMessage("§d夏イベ特製チケット が当たりました！");
             }
@@ -227,7 +227,7 @@ export function execute_gacha_1(player) {
 export function execute_gacha_2(player) {
     const equipment = player.getComponent("minecraft:equippable");
     const mainHandItem = equipment?.getEquipment("Mainhand");
-    const hasTicketInHand = Boolean(mainHandItem && mainHandItem.typeId === "haruneko:gacha_ticket");
+    const hasTicketInHand = Boolean(mainHandItem && mainHandItem.typeId === "bekkei:gacha_ticket");
     const form = new ActionFormData();
     form.title(" 公開記念スロット");
     let description = `持っているお金: ${getMoney(player)} ¥\n`;
@@ -248,7 +248,7 @@ export function execute_gacha_2(player) {
             return;
         }
         const currentMainHand = equipment?.getEquipment("Mainhand");
-        const useTicket = Boolean(currentMainHand && currentMainHand.typeId === "haruneko:gacha_ticket");
+        const useTicket = Boolean(currentMainHand && currentMainHand.typeId === "bekkei:gacha_ticket");
         if (useTicket && currentMainHand) {
             if (currentMainHand.amount > 1) {
                 currentMainHand.amount -= 1;
@@ -279,7 +279,7 @@ export function execute_gacha_2(player) {
                 world.sendMessage(`§6【 大 当 り 】 §e${player.name} がスロットから金ブロックを引き当てました！`);
             }
             else if (random < 21) {
-                player.runCommand("give @s haruneko:gacha_ticket 1");
+                player.runCommand("give @s bekkei:gacha_ticket 1");
                 player.sendMessage("§dガチャチケット が当たりました！");
             }
             else {

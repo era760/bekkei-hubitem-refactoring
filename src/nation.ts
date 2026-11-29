@@ -888,7 +888,7 @@ function leaveOrDeleteNation(player: Player, nationName: string): void {
 //  イベントリスナー
 // ========================================================
 world.afterEvents.itemUse.subscribe((evd) => {
-    if (evd.itemStack.typeId === "haruneko:testone") {
+    if (evd.itemStack.typeId === "bekkei:testone") {
         handleTerritoryItemUse(evd.source);
     }
 });
@@ -937,7 +937,7 @@ world.beforeEvents.chatSend.subscribe((ev) => {
 });
 
 // ========================================================
-//  カスタムコマンド登録 (haruneko:country)
+//  カスタムコマンド登録 (bekkei:country)
 // ========================================================
 // @ts-ignore customCommandRegistry はベータAPI等の環境依存があるため型チェックをバイパス
 const startup = system.beforeEvents.startup;
@@ -946,7 +946,7 @@ if (startup && "subscribe" in startup) {
     startup.subscribe((ev: any) => {
         if (ev?.customCommandRegistry) {
             ev.customCommandRegistry.registerCommand({
-                name: "haruneko:country",
+                name: "bekkei:country",
                 description: "国メニュー！ - §b構文/country",
                 permissionLevel: CommandPermissionLevel.Any,
                 mandatoryParameters: [],

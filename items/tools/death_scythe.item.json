@@ -2,7 +2,7 @@
 	"format_version": "1.20.50",
 	"minecraft:item": {
 		"description": {
-			"identifier": "haruneko:death_scythe",
+			"identifier": "bekkei:death_scythe",
 			"menu_category": {
 				"category": "equipment",
 				"group": "itemGroup.name.sword"

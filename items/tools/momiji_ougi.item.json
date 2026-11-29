@@ -2,7 +2,7 @@
 	"format_version": "1.20.50",
 	"minecraft:item": {
 		"description": {
-			"identifier": "haruneko:momiji_ougi",
+			"identifier": "bekkei:momiji_ougi",
 			"menu_category": {
 				"category": "equipment",
 				"group": "itemGroup.name.sword"

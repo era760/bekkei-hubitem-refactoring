@@ -2,7 +2,7 @@
     "format_version": "1.20.10",
     "minecraft:recipe_shaped": {
         "description": {
-            "identifier": "haruneko:ankokusword"
+            "identifier": "bekkei:ankokusword"
         },
         "tags": [
             "crafting_table"
@@ -41,7 +41,7 @@
             }
         ],
         "result": {
-            "item": "haruneko:ankokusword"
+            "item": "bekkei:ankokusword"
         }
     }
 }

@@ -2,7 +2,7 @@
 	"format_version": "1.21.130",
 	"minecraft:item": {
 		"description": {
-			"identifier": "haruneko:10yen",
+			"identifier": "bekkei:10yen",
 			"menu_category": {
                 "category": "items"
             }
