@@ -172,6 +172,11 @@ system.runInterval(() => {
 
             const myNation = getPlayerNation(player.name);
             const prefix = myNation ? `[${myNation}] ` : "";
+            const chatPrefix = myNation ? `§b[${myNation}] §r` : undefined;
+            if (player.chatNamePrefix !== chatPrefix) {
+                player.chatNamePrefix = chatPrefix;
+            }
+
             if (myNation && !player.nameTag.startsWith(prefix)) {
                 player.nameTag = `${prefix}${player.name}`;
             } else if (!myNation && player.nameTag.includes("]")) {
@@ -928,12 +933,7 @@ world.beforeEvents.chatSend.subscribe((ev) => {
         return; // 処理をここで終了
     }
 
-    // 2. 通常の国家チャットの処理
-    const myNation = getPlayerNation(player.name);
-    if (myNation) {
-        ev.cancel = true;
-        world.sendMessage(`§b[${myNation}] §r<${player.name}> ${ev.message}`);
-    }
+    // 国家チャットも通常のチャットイベントとして送信し、外部連携で受信できるようにする。
 });
 
 // ========================================================
