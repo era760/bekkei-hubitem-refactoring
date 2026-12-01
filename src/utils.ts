@@ -4,7 +4,6 @@
 
 export * from "./utils/core.js";
 export * from "./utils/warp.js";
-export * from "./utils/job.js";
 export * from "./utils/shop.js";
 export * from "./utils/gacha.js";
 export * from "./utils/quest.js";
@@ -21,7 +20,6 @@ import { openMarketMainMenu } from "./utils/market.js";
 import { openQuestMainMenu } from "./utils/quest.js";
 import { show_bonus_menu } from "./utils/gacha.js";
 import { show_shop_menu } from "./utils/shop.js";
-import { show_job_menu } from "./utils/job.js";
 
 registerSmartphoneHandlers({
     openwarpmenu,
@@ -33,5 +31,4 @@ registerSmartphoneHandlers({
     show_bonus_menu,
     show_shop_menu,
     openOfficialBuybackMenu,
-    show_job_menu,
 });

@@ -63,18 +63,6 @@ export interface LevelUpRequirement {
 }
 
 // ========================================================
-//  職業システム
-// ========================================================
-export type JobType = "job_miner" | "job_hunter" | "job_farmer" | "job_crafter";
-
-export interface JobDefinition {
-    tag: JobType;
-    name: string;
-    color: string;
-    description: string;
-}
-
-// ========================================================
 //  経済・ショップ・取引所関連
 // ========================================================
 export interface ShopItem {

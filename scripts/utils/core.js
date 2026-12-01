@@ -101,16 +101,7 @@ export function registerSmartphoneHandlers(handlers) {
 export function show_smartphone_menu(player) {
     const form = new ActionFormData();
     form.title(" 多機能スマホ");
-    let jobText = "§7未就職(Novice)";
-    if (player.hasTag("job_miner"))
-        jobText = "§6マイナー(採掘師)";
-    else if (player.hasTag("job_hunter"))
-        jobText = "§cハンター(討伐職)";
-    else if (player.hasTag("job_farmer"))
-        jobText = "§aファーマー(農家)";
-    else if (player.hasTag("job_crafter"))
-        jobText = "§bクラフター(匠の職人)";
-    form.body(`現在の所持金: ${getMoney(player)} ¥\n職業: ${jobText}`);
+    form.body(`現在の所持金: ${getMoney(player)} ¥`);
     form.button("§e§lワープ！\n§2[ハブや資源ワールドへ瞬間移動します]"); // case 0
     form.button("§e§lmineチャットアプリ\n§2[友だち申請や個人のトークルームを開きます]"); // case 1    
     form.button("§e§l中央取引所\n§2[資源をリアルタイムの市場相場で売買します]"); // case 2
@@ -121,8 +112,7 @@ export function show_smartphone_menu(player) {
     form.button("§e§lログインボーナス\n§2[毎日の進捗を進めて限定の豪華報酬を獲得]"); // case 7
     form.button("§e§l公式ショップ\n§2[需要と供給で価格が変動する公式の取引所]"); // case 8
     form.button("§l§e公式日替わり買取所§r\n§2[曜日ごとに種類が切り替わります]"); // case 9
-    form.button("§e§lギルド・転職所\n§2[職人素材コストを消費して転職します]"); // case 10
-    form.button("§e§l建国・戦争メニュー\n§2[国家の設立、参加、宣戦布告を行います]"); // case 11
+    form.button("§e§l建国・戦争メニュー\n§2[国家の設立、参加、宣戦布告を行います]"); // case 10
     form.show(player).then((response) => {
         if (response.canceled || response.selection === undefined)
             return;
@@ -158,9 +148,6 @@ export function show_smartphone_menu(player) {
                 smartphoneHandlers.openOfficialBuybackMenu?.(player);
                 break;
             case 10:
-                smartphoneHandlers.show_job_menu?.(player);
-                break;
-            case 11:
                 openNationMainMenu(player);
                 break;
         }
