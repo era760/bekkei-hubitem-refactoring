@@ -24,7 +24,7 @@ const SLOT_CONFIG = {
             { result: ["100yen", "100yen", "100yen"], weight: 10 }
         ],
         hazureWeight: 65,
-        costItem: { id: "haruneko:play_coin", count: 1 },
+        costItem: { id: "bekkei:play_coin", count: 1 },
         costMoney: 0
     },
     "fishing": {
@@ -1107,7 +1107,7 @@ function checkSlotResult(player, slotName, machineIndex = 0) {
             if (r1 === "PC") {
                 const count = 4 * rewardMultiplier;
                 player.sendMessage(`§eプレイコイン ${count} 枚をお渡しします`);
-                player.runCommand(`give @s haruneko:play_coin ${count}`);
+                player.runCommand(`give @s bekkei:play_coin ${count}`);
             }
             else if (r1 === "100yen") {
                 const money = 100 * rewardMultiplier;
@@ -1118,7 +1118,7 @@ function checkSlotResult(player, slotName, machineIndex = 0) {
         else if (slotName === "PC") {
             if (r1 === "PC") {
                 player.sendMessage("§eプレイコイン 4 枚をお渡しします");
-                player.runCommand("give @s haruneko:play_coin 4");
+                player.runCommand("give @s bekkei:play_coin 4");
             }
             else if (r1 === "100yen") {
                 player.sendMessage("§e100円をお渡しします");
@@ -1164,7 +1164,7 @@ function isOtherPlayerInterfering(player, slotName, machineIndex = 0) {
     const buttonPos = config.buttons[machineIndex]; // SLOT_CONFIGから取得
     const overworld = world.getDimension("overworld");
     const benches = overworld.getEntities({
-        type: "haruneko:bench",
+        type: "bekkei:bench",
         location: buttonPos,
         maxDistance: 3
     });

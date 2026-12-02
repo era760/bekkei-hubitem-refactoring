@@ -15,7 +15,7 @@ const SLOT_CONFIG = {
         costItem: null,
         costMoney: 100
     },
-    "PC": {  
+    "PC": {
         buttons: [
             { dimension: "overworld", x: -116, y: 65, z: 294, rotation: "0_degrees" },
             { dimension: "overworld", x: -110, y: 65, z: 294, rotation: "0_degrees" },
@@ -27,10 +27,10 @@ const SLOT_CONFIG = {
             { result: ["100yen", "100yen", "100yen"], weight: 10 }
         ],
         hazureWeight: 65,
-        costItem: { id: "haruneko:play_coin", count: 1 },
+        costItem: { id: "bekkei:play_coin", count: 1 },
         costMoney: 0
     },
-    "fishing": {    
+    "fishing": {
         buttons: [
             { dimension: "overworld", x: -13, y: 64, z: -20, rotation: "180_degrees" },
             { dimension: "overworld", x: -7, y: 64, z: -20, rotation: "180_degrees" },
@@ -47,7 +47,7 @@ const SLOT_CONFIG = {
             "multipliers": { "cod": 2, "salmon": 10, "pufferfish": 25, "jellyfish": 50, "shark": 1000 }
         }
     },
-    "tensei": {    
+    "tensei": {
         buttons: [
             { dimension: "overworld", x: 11, y: 63, z: -20, rotation: "180_degrees" },
             { dimension: "overworld", x: 11, y: 63, z: -32, rotation: "0_degrees" },
@@ -69,7 +69,7 @@ const SLOT_CONFIG = {
             ]
         }
     },
-    "mini_fishing": {      
+    "mini_fishing": {
         buttons: [
             { dimension: "overworld", x: -6, y: 64, z: -33, rotation: "0_degrees" },
             { dimension: "overworld", x: -10, y: 64, z: -33, rotation: "0_degrees" },
@@ -151,13 +151,13 @@ world.afterEvents.playerInteractWithBlock.subscribe((event) => {
                 block.location.y === btn.y &&
                 block.location.z === btn.z &&
                 block.dimension.id === `minecraft:${btn.dimension}`) {
-                    
+
                     if (isOtherPlayerInterfering(player, slotName, i)) {
                         player.sendMessage(`§cこの台には他のプレイヤーが座っています！勝手に回せません。`);
                         player.runCommand("playsound note.bass @s ~ ~ ~ 0.5 0.5");
                         return;
                     }
-                    
+
                     // 各スロットの起動関数へ
                     launchSlot(player, slotName, i);
                     return;
@@ -346,7 +346,7 @@ function updateSlotSigns(slotName, machineIndex = 0) {
             sign.setText(
                 `§l§7${slotName}\n` +
                 `§0${priceText}\n` +
-                `\n` + 
+                `\n` +
                 `§l§4${footerText}`
             );
         }
@@ -366,20 +366,20 @@ if (slotName === "fishing") {
     const config = SLOT_CONFIG["fishing"];
     const currentData = getFishSlotState(machineIndex);
     patterns = currentData.mode === "潜水モード" ? config.phase1.patterns : config.phase2.patterns;
-} 
+}
 else if (slotName === "mini_fishing") { // ★追加：ミニ魚のパターン切り替え
     const config = SLOT_CONFIG["mini_fishing"];
     const currentData = getMiniFishSlotState(machineIndex);
     patterns = currentData.mode === "潜水モード" ? config.phase1.patterns : config.phase2.patterns;
 }
-    else if (slotName === "tensei") { 
+    else if (slotName === "tensei") {
         const config = SLOT_CONFIG["tensei"];
         const currentData = getTenseiSlotState(machineIndex);
-        
+
         // ★超重要修正：リール番号（content）ではなく、現在の【ステップ（モード）】を基準に配列を決定！
         // stepが1（通常時）なら3本すべてのリールが「死亡理由」になり、stepが2（ボーナス）なら3本すべてのリールが「天国地獄」になります。
         patterns = currentData.step === 1 ? config.phase1.patterns : config.phase2.patterns;
-    } 
+    }
     else {
         const config = SLOT_CONFIG[slotName] || SLOT_CONFIG["debug"];
         patterns = config.patterns;
@@ -410,7 +410,7 @@ else if (slotName === "mini_fishing") { // ★追加：ミニ魚のパターン�
         const currentStructure = patterns[index];
 
         player.runCommand(`structure load ${currentStructure} ${slot_x} ${slot_y} ${slot_z} ${rotation}`);
-        
+
         if (count >= maxCount) {
             system.clearRun(intervalId);
 
@@ -454,7 +454,7 @@ function startSlot(player, slotName, x1, y1, z1, x2, y2, z2, x3, y3, z3, rotatio
             }
             addMoney(player, -config.costMoney);
             player.sendMessage(`§b§l[魚 ${machineIndex + 1}号台] §e${config.costMoney}円§bを支払って潜水リールを開始しました！`);
-            
+
             setSlotActive(slotName, machineIndex, true);
 
             // ★超重要修正：不具合の原因だった動的配列作成を廃止し、設定から直接、確実に順序が保証された配列を生成！
@@ -464,22 +464,22 @@ function startSlot(player, slotName, x1, y1, z1, x2, y2, z2, x3, y3, z3, rotatio
                 { res: "salmon", weight: config.phase1.weights["salmon"] },
                 { res: "cod", weight: config.phase1.weights["cod"] }
             ];
-            
+
             const totalWeight = pool.reduce((sum, item) => sum + item.weight, 0);
             let random = Math.floor(Math.random() * totalWeight);
-            
+
             // 正しいインデックス（[0]）で初期値をセットし、安全にループ処理を行います
             let selectedResult = pool[0].res;
             for (const item of pool) {
-                if (random < item.weight) { 
-                    selectedResult = item.res; 
-                    break; 
+                if (random < item.weight) {
+                    selectedResult = item.res;
+                    break;
                 }
                 random -= item.weight;
             }
 
             finalResult = [selectedResult, selectedResult, selectedResult];
-        } 
+        }
         else if (currentData.mode === "フィッシングモード") {
             if (currentData.stock < 100) {
                 player.sendMessage(`§cストックが足りません！ゲームを終了し潜水モードに戻ります。`);
@@ -489,7 +489,7 @@ function startSlot(player, slotName, x1, y1, z1, x2, y2, z2, x3, y3, z3, rotatio
                 updateSlotSigns(slotName, machineIndex);
                 return;
             }
-            
+
             currentData.stock -= 100;
             setSlotActive(slotName, machineIndex, true);
             player.sendMessage(`§e[${machineIndex + 1}号台] ストックを消費してリールを始動！ (残り: ${currentData.stock}円)`);
@@ -502,15 +502,15 @@ function startSlot(player, slotName, x1, y1, z1, x2, y2, z2, x3, y3, z3, rotatio
                 { res: "jellyfish", weight: config.phase2.weights["jellyfish"] },
                 { res: "shark", weight: config.phase2.weights["shark"] }
             ];
-            
+
             const totalWeight = pool.reduce((sum, item) => sum + item.weight, 0);
             let random = Math.floor(Math.random() * totalWeight);
-            
+
             let selectedResult = pool[0].res;
             for (const item of pool) {
-                if (random < item.weight) { 
-                    selectedResult = item.res; 
-                    break; 
+                if (random < item.weight) {
+                    selectedResult = item.res;
+                    break;
                 }
                 random -= item.weight;
             }
@@ -553,7 +553,7 @@ function startSlot(player, slotName, x1, y1, z1, x2, y2, z2, x3, y3, z3, rotatio
             }
             addMoney(player, -config.costMoney); // 100円消費
             player.sendMessage(`§b§l[ﾐﾆ魚 ${machineIndex + 1}号台] §e${config.costMoney}円§bを支払って潜水リールを開始しました！`);
-            
+
             setSlotActive(slotName, machineIndex, true);
 
             // 潜水モード（Phase1）の重み付き簡易抽選
@@ -563,10 +563,10 @@ function startSlot(player, slotName, x1, y1, z1, x2, y2, z2, x3, y3, z3, rotatio
                 { res: "salmon", weight: config.phase1.weights["salmon"] },
                 { res: "cod", weight: config.phase1.weights["cod"] }
             ];
-            
+
             const totalWeight = pool.reduce((sum, item) => sum + item.weight, 0);
             let random = Math.floor(Math.random() * totalWeight);
-            
+
             let selectedResult = pool[0].res;
             for (const item of pool) {
                 if (random < item.weight) { selectedResult = item.res; break; }
@@ -574,7 +574,7 @@ function startSlot(player, slotName, x1, y1, z1, x2, y2, z2, x3, y3, z3, rotatio
             }
 
             finalResult = [selectedResult, selectedResult, selectedResult];
-        } 
+        }
         else if (currentData.mode === "フィッシングモード") {
             if (currentData.stock < config.spinStockCost) { // 10円チェック
                 player.sendMessage(`§cストックが足りません！ゲームを終了し潜水モードに戻ります。`);
@@ -584,7 +584,7 @@ function startSlot(player, slotName, x1, y1, z1, x2, y2, z2, x3, y3, z3, rotatio
                 updateSlotSigns(slotName, machineIndex);
                 return;
             }
-            
+
             currentData.stock -= config.spinStockCost; // 10円消費
             setSlotActive(slotName, machineIndex, true);
             player.sendMessage(`§e[${machineIndex + 1}号台] ストックを消費してリールを始動！ (残り: ${currentData.stock}円)`);
@@ -597,10 +597,10 @@ function startSlot(player, slotName, x1, y1, z1, x2, y2, z2, x3, y3, z3, rotatio
                 { res: "jellyfish", weight: config.phase2.weights["jellyfish"] },
                 { res: "shark", weight: config.phase2.weights["shark"] }
             ];
-            
+
             const totalWeight = pool.reduce((sum, item) => sum + item.weight, 0);
             let random = Math.floor(Math.random() * totalWeight);
-            
+
             let selectedResult = pool[0].res;
             for (const item of pool) {
                 if (random < item.weight) { selectedResult = item.res; break; }
@@ -633,7 +633,7 @@ function startSlot(player, slotName, x1, y1, z1, x2, y2, z2, x3, y3, z3, rotatio
             const config = SLOT_CONFIG["tensei"];
             const currentData = getTenseiSlotState(machineIndex);
             let finalResult = [];
-    
+
             // ★修正：通常時・ボーナス中に関わらず、転生スロット起動時は一律でプレイ料金（500円）を徴収する
             const currentMoney = getMoney(player);
             if (currentMoney < config.costMoney) {
@@ -643,9 +643,9 @@ function startSlot(player, slotName, x1, y1, z1, x2, y2, z2, x3, y3, z3, rotatio
             }
             addMoney(player, -config.costMoney);
             player.sendMessage(`§d§l[転生 ${machineIndex + 1}号台] §e${config.costMoney}円§dを支払い、魂の選別を開始しました...`);
-            
+
             setSlotActive(slotName, machineIndex, true);
-    
+
             // --- 【フェーズ1：死亡理由ステージ（通常時）】 ---
             if (currentData.step === 1) {
                 // 死亡理由（Phase1）の重み付き簡易抽選
@@ -655,7 +655,7 @@ function startSlot(player, slotName, x1, y1, z1, x2, y2, z2, x3, y3, z3, rotatio
                     { res: "waterbucket", weight: config.phase1.weights.find(w => w.res === "waterbucket")?.weight || 10 },
                     { res: "hazure", weight: 50 } // 通常のハズレ枠
                 ];
-                
+
                 const totalWeight1 = pool1.reduce((sum, item) => sum + item.weight, 0);
                 let rand1 = Math.floor(Math.random() * totalWeight1);
                 let selectedResult = pool1[0].res;
@@ -663,7 +663,7 @@ function startSlot(player, slotName, x1, y1, z1, x2, y2, z2, x3, y3, z3, rotatio
                     if (rand1 < item.weight) { selectedResult = item.res; break; }
                     rand1 -= item.weight;
                 }
-    
+
                 // 当選役（ボトル・剣・バケツ）を引いた場合は3リール綺麗に揃える
                 if (selectedResult !== "hazure") {
                     finalResult = [selectedResult, selectedResult, selectedResult];
@@ -679,18 +679,18 @@ function startSlot(player, slotName, x1, y1, z1, x2, y2, z2, x3, y3, z3, rotatio
                         }
                     }
                 }
-            } 
+            }
             // --- 【フェーズ2：転生先ステージ（ボーナス中・1回500円）】 ---
             else if (currentData.step === 2) {
                 player.sendMessage(`§d§l[ボーナス] 魂の行く末を決めるリールを始動しました！`);
-    
+
                 // 天国・地獄（Phase2）の重み付き簡易抽選
                 const pool2 = [
                     { res: "feather", weight: config.phase2.weights.find(w => w.res === "feather")?.weight || 15 },
                     { res: "magma", weight: config.phase2.weights.find(w => w.res === "magma")?.weight || 85 },
                     { res: "hazure", weight: 60 } // 天国地獄のバラバラハズレ枠
                 ];
-    
+
                 const totalWeight2 = pool2.reduce((sum, item) => sum + item.weight, 0);
                 let rand2 = Math.floor(Math.random() * totalWeight2);
                 let selectedResult2 = pool2[0].res;
@@ -698,7 +698,7 @@ function startSlot(player, slotName, x1, y1, z1, x2, y2, z2, x3, y3, z3, rotatio
                     if (rand2 < item.weight) { selectedResult2 = item.res; break; }
                     rand2 -= item.weight;
                 }
-    
+
                 // 天国（羽）または地獄（マグマ）に当選したら3リールビシッと揃える
                 if (selectedResult2 !== "hazure") {
                     finalResult = [selectedResult2, selectedResult2, selectedResult2];
@@ -715,15 +715,15 @@ function startSlot(player, slotName, x1, y1, z1, x2, y2, z2, x3, y3, z3, rotatio
                     }
                 }
             }
-    
+
             updateSlotSigns(slotName, machineIndex);
             slotspin(player, x1, y1, z1, "1", slotName, finalResult, rotation, machineIndex);
             slotspin(player, x2, y2, z2, "2", slotName, finalResult, rotation, machineIndex);
             slotspin(player, x3, y3, z3, "3", slotName, finalResult, rotation, machineIndex);
             return;
         }
-    
-    
+
+
     // --- 既存の通常スロット（debug, PC）の起動ロジック ---
     const config = SLOT_CONFIG[slotName];
     if (!config) return;
@@ -742,19 +742,19 @@ function startSlot(player, slotName, x1, y1, z1, x2, y2, z2, x3, y3, z3, rotatio
     if (config.costItem) {
         const container = player.getComponent("minecraft:inventory")?.container;
         if (!container) return;
-        
+
         let totalCount = 0;
         for (let i = 0; i < container.size; i++) {
             const item = container.getItem(i);
             if (item && item.typeId === config.costItem.id) totalCount += item.amount;
         }
-        
+
         if (totalCount < config.costItem.count) {
             player.sendMessage(`§cアイテムが足りません！開始するにはプレイコインが${config.costItem.count}枚必要です。`);
             player.runCommand("playsound note.bass @s");
             return;
         }
-        
+
         player.runCommand(`clear @s ${config.costItem.id} 0 ${config.costItem.count}`);
         player.sendMessage(`§e§l[${slotName} ${machineIndex + 1}号台] コインを支払って開始しました！`);
     }
@@ -807,7 +807,7 @@ function startSlot(player, slotName, x1, y1, z1, x2, y2, z2, x3, y3, z3, rotatio
                 break;
             }
         }
-        
+
         if (slotName === "debug") {
             state.stockCount++;
             if (!state.isHoushutsu && state.stockCount >= 5 && Math.random() < 0.10) {
@@ -855,7 +855,7 @@ function checkSlotResult(player, slotName, machineIndex = 0) {
                 currentData.stock += config.addStockAmount;
                 player.sendMessage(`§b[魚 ${machineIndex + 1}号台] 下層へ到達！ 深さ: §d${currentData.depth}m §b/ ストック: §e+${config.addStockAmount}円 (累計:${currentData.stock}円)`);
                 player.runCommand("playsound random.orb @s");
-            } 
+            }
             else if (r1 === "fishing_rod") {
                 if (currentData.stock <= 0) {
                     player.sendMessage("§cストックがありません！まだ決定できません。深く潜りましょう！");
@@ -865,7 +865,7 @@ function checkSlotResult(player, slotName, machineIndex = 0) {
                     player.sendMessage(`§6§l【決定】魚 ${machineIndex + 1}号台の深さがロックされました！フィッシングモードを開始します！`);
                     player.sendMessage(`§b確定値: ${currentData.depth}m / 現在のストック総額: ${currentData.stock}円`);
                     player.runCommand("playsound random.levelup @s");
-                    
+
                     try {
                         let objective = world.scoreboard.getObjective("depth");
                         if (!objective) {
@@ -876,17 +876,17 @@ function checkSlotResult(player, slotName, machineIndex = 0) {
                         player.sendMessage("§cスコアボードの更新に失敗しました。");
                     }
                 }
-            } 
+            }
             else if (r1 === "salmon") {
                 addMoney(player, config.costMoney);
                 player.sendMessage(`§a鮭を釣り上げた！プレイ料金が払い戻されました (+${config.costMoney}円)`);
                 player.runCommand("playsound random.burp @s");
-            } 
+            }
             else {
                 player.sendMessage("§c進まない！ハズレを引いたためお金だけが消費された...");
                 player.runCommand("playsound random.break @s");
             }
-        } 
+        }
         else if (currentData.mode === "フィッシングモード") {
             // 3つのリールがすべて同じ魚（鮭・フグ・クラゲ・サメ）のときだけヒット（大当たり）
             if (r1 === r2 && r2 === r3) {
@@ -901,7 +901,7 @@ function checkSlotResult(player, slotName, machineIndex = 0) {
                 if (r1 === "shark") {
                     // 1. サーバー全体へのアナウンス
                     world.sendMessage(`\n§6§l【🦈サメ当選🦈】§e${player.name}§6§l が魚スロットで伝説の§4§lホホジロサメ(1,000倍)§6§lを一本釣り！！！\n§d§l蓄積されたストックが大爆発し、見事 §e§l一撃 ${winAmount}円§d§l を獲得しました！！！\n`);
-                    
+
                     // 2. 当選プレイヤーの画面中央に巨大文字を表示（タイトルジャック）
                     player.runCommand(`title @s times 4 100 10`);
                     player.runCommand(`title @s subtitle §e§lホホジロサメ一本釣り！ §d§l一撃 §6§l${winAmount}円 §r§d§l獲得！`);
@@ -930,7 +930,7 @@ function checkSlotResult(player, slotName, machineIndex = 0) {
                             player.runCommand(`execute at @s run particle minecraft:heart_particle ~ ~2 ~ `);
                         }, i * 10);
                     }
-                } 
+                }
                 // サメ以外の通常の当たり（シャケ・フグ・クラゲ）のときのシンプルな演出
                 else {
                     player.sendMessage(`§6§l【ヒット！】 [魚 ${machineIndex + 1}号台] で §e${r1}§f を釣り上げました！`);
@@ -942,7 +942,7 @@ function checkSlotResult(player, slotName, machineIndex = 0) {
                 currentData.mode = "潜水モード";
                 currentData.stock = 0;
                 currentData.depth = 0;
-            } 
+            }
             else {
                 player.sendMessage("§c残念！何もヒットしなかった...");
                 player.runCommand("playsound random.break @s");
@@ -968,7 +968,7 @@ function checkSlotResult(player, slotName, machineIndex = 0) {
                 currentData.stock += config.addStockAmount; // +50円
                 player.sendMessage(`§b[ﾐﾆ魚 ${machineIndex + 1}号台] 下層へ到達！ 深さ: §d${currentData.depth}m §b/ ストック: §e+${config.addStockAmount}円 (累計:${currentData.stock}円)`);
                 player.runCommand("playsound random.orb @s");
-            } 
+            }
             else if (r1 === "fishing_rod") {
                 if (currentData.stock <= 0) {
                     player.sendMessage("§cストックがありません！まだ決定できません。深く潜りましょう！");
@@ -978,7 +978,7 @@ function checkSlotResult(player, slotName, machineIndex = 0) {
                     player.sendMessage(`§6§l【決定】ﾐﾆ魚 ${machineIndex + 1}号台の深さがロックされました！フィッシングモードを開始します！`);
                     player.sendMessage(`§b確定値: ${currentData.depth}m / 現在のストック総額: ${currentData.stock}円`);
                     player.runCommand("playsound random.levelup @s");
-                    
+
                     try {
                         let objective = world.scoreboard.getObjective("depth");
                         if (!objective) {
@@ -989,17 +989,17 @@ function checkSlotResult(player, slotName, machineIndex = 0) {
                         player.sendMessage("§cスコアボードの更新に失敗しました。");
                     }
                 }
-            } 
+            }
             else if (r1 === "salmon") {
                 addMoney(player, config.costMoney); // 100円返金
                 player.sendMessage(`§a鮭を釣り上げた！プレイ料金が払い戻されました (+${config.costMoney}円)`);
                 player.runCommand("playsound random.burp @s");
-            } 
+            }
             else {
                 player.sendMessage("§c進まない！ハズレを引いたためお金だけが消費された...");
                 player.runCommand("playsound random.break @s");
             }
-        } 
+        }
         else if (currentData.mode === "フィッシングモード") {
             // 3つのリールがすべて同じ魚（鮭・フグ・クラゲ・サメ）のときだけヒット（大当たり）
             if (r1 === r2 && r2 === r3) {
@@ -1014,7 +1014,7 @@ function checkSlotResult(player, slotName, machineIndex = 0) {
                 if (r1 === "shark") {
                     // 1. サーバー全体へのアナウンス
                     world.sendMessage(`\n§6§l【🦈サメ当選🦈】§e${player.name}§6§l が魚スロットで伝説の§4§lホホジロサメ(1,000倍)§6§lを一本釣り！！！\n§d§l蓄積されたストックが大爆発し、見事 §e§l一撃 ${winAmount}円§d§l を獲得しました！！！\n`);
-                    
+
                     // 2. 当選プレイヤーの画面中央に巨大文字を表示（タイトルジャック）
                     player.runCommand(`title @s times 4 100 10`);
                     player.runCommand(`title @s subtitle §e§lホホジロサメ一本釣り！ §d§l一撃 §6§l${winAmount}円 §r§d§l獲得！`);
@@ -1043,7 +1043,7 @@ function checkSlotResult(player, slotName, machineIndex = 0) {
                             player.runCommand(`execute at @s run particle minecraft:heart_particle ~ ~2 ~`);
                         }, i * 10);
                     }
-                } 
+                }
                 // サメ以外の通常の当たり（シャケ・フグ・クラゲ）のときのシンプルな演出
                 else {
                     player.sendMessage(`§6§l【ヒット！】 [魚 ${machineIndex + 1}号台] で §e${r1}§f を釣り上げました！`);
@@ -1055,7 +1055,7 @@ function checkSlotResult(player, slotName, machineIndex = 0) {
                 currentData.mode = "潜水モード";
                 currentData.stock = 0;
                 currentData.depth = 0;
-            } 
+            }
             else {
                 player.sendMessage("§c残念！何もヒットしなかった...");
                 player.runCommand("playsound random.break @s");
@@ -1084,7 +1084,7 @@ function checkSlotResult(player, slotName, machineIndex = 0) {
                 const reason = r1;
                 const matchedReason = config.phase1.weights.find(item => item.res === reason);
                 const mMultiplier = matchedReason ? matchedReason.multiplier : 1;
-                
+
                 let reasonName = "謎の死";
                 if (reason === "badbottle") reasonName = "不吉な瓶";
                 else if (reason === "diamondsword") reasonName = "ダイヤ剣";
@@ -1103,7 +1103,7 @@ function checkSlotResult(player, slotName, machineIndex = 0) {
                 player.sendMessage("§c残念！前世の記憶が一致しなかった（ハズレ）");
                 player.runCommand("playsound random.break @s");
             }
-        } 
+        }
         // 【ボーナスモード（天国地獄ステージ）の停止判定】
         else if (currentData.step === 2) {
             if (isLinedUp) {
@@ -1122,7 +1122,7 @@ function checkSlotResult(player, slotName, machineIndex = 0) {
                 player.sendMessage(`§e確定前世: §c${currentData.reasonText} (${currentData.multiplier}倍)`);
                 player.sendMessage(`§e確定転生先: §d${destinyName} (ベース: ${baseAmount}円)`);
                 player.sendMessage(`§6最終払い戻し金: §l§e${finalWin}円§r§6 を獲得しました！！`);
-                
+
                 if (destiny === "feather") {
                     player.runCommand("playsound random.levelup @s"); // 天国
                 } else {
@@ -1146,7 +1146,7 @@ function checkSlotResult(player, slotName, machineIndex = 0) {
         return;
     }
 
-    
+
 
         // ============================================================
     // 既存の通常スロット（debug, PC）の判定ロジック
@@ -1165,7 +1165,7 @@ function checkSlotResult(player, slotName, machineIndex = 0) {
                 rewardMultiplier = 5;
                 state.stockCount = 0;
                 state.isHoushutsu = false;
-            } 
+            }
             else if (state.stage === 3) {
                 player.sendMessage("§c§l ファイナルステージ制覇！ 報酬が【10倍】に跳ね上がります！");
                 rewardMultiplier = 10;
@@ -1186,17 +1186,17 @@ function checkSlotResult(player, slotName, machineIndex = 0) {
             if (r1 === "PC") {
                 const count = 4 * rewardMultiplier;
                 player.sendMessage(`§eプレイコイン ${count} 枚をお渡しします`);
-                player.runCommand(`give @s haruneko:play_coin ${count}`);
+                player.runCommand(`give @s bekkei:play_coin ${count}`);
             } else if (r1 === "100yen") {
                 const money = 100 * rewardMultiplier;
                 player.sendMessage(`§e${money}円をお渡しします`);
                 addMoney(player, money);
             }
-        } 
+        }
         else if (slotName === "PC") {
             if (r1 === "PC") {
                 player.sendMessage("§eプレイコイン 4 枚をお渡しします");
-                player.runCommand("give @s haruneko:play_coin 4");
+                player.runCommand("give @s bekkei:play_coin 4");
             } else if (r1 === "100yen") {
                 player.sendMessage("§e100円をお渡しします");
                 addMoney(player, 100);
@@ -1245,7 +1245,7 @@ function isOtherPlayerInterfering(player, slotName, machineIndex = 0) {
     const buttonPos = config.buttons[machineIndex]; // SLOT_CONFIGから取得
     const overworld = world.getDimension("overworld");
     const benches = overworld.getEntities({
-        type: "haruneko:bench",
+        type: "bekkei:bench",
         location: buttonPos,
         maxDistance: 3
     });

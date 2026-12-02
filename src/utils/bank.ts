@@ -46,11 +46,11 @@ export interface CashConfigItem {
 }
 
 export const CASH_CONFIG: CashConfigItem[] = [
-    { id: "haruneko:100kyen", value: 100000, text: "10万¥札" },
-    { id: "haruneko:10kyen", value: 10000, text: "1万¥札" },
-    { id: "haruneko:1000yen", value: 1000, text: "1000¥札" },
-    { id: "haruneko:100yen", value: 100, text: "100¥硬貨" },
-    { id: "haruneko:10yen", value: 10, text: "10¥硬貨" }
+    { id: "bekkei:100kyen", value: 100000, text: "10万¥札" },
+    { id: "bekkei:10kyen", value: 10000, text: "1万¥札" },
+    { id: "bekkei:1000yen", value: 1000, text: "1000¥札" },
+    { id: "bekkei:100yen", value: 100, text: "100¥硬貨" },
+    { id: "bekkei:10yen", value: 10, text: "10¥硬貨" }
 ];
 
 export function depositSpecificCash(player: Player, cashId: string, count: number, valueEach: number): boolean {
@@ -239,7 +239,7 @@ export const BANK_ITEMS: BankItemConfig[] = [
     { id: "minecraft:glowstone", name: "§eグロウストーン", texture: "minecraft:glowstone" },
     { id: "minecraft:obsidian", name: "§5黒曜石", texture: "minecraft:obsidian" },
     { id: "minecraft:cooked_beef", name: "§6ステーキ", texture: "minecraft:cooked_beef" },
-    { id: "haruneko:play_coin", name: "§bプレイコイン", texture: "textures/items/play_coin" },
+    { id: "bekkei:play_coin", name: "§bプレイコイン", texture: "textures/items/play_coin" },
 ];
 
 export function getBankStorage(player: Player): Record<string, number> {
