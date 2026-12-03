@@ -1,7 +1,7 @@
 import * as server from "@minecraft/server";
 import { world, system, Player, CommandPermissionLevel, GameMode, EntityComponentTypes, CustomCommandParamType, EntityDamageCause, ItemStack, CustomCommandStatus, } from "@minecraft/server";
 import { ActionFormData, ModalFormData, CustomForm, ObservableString, ObservableNumber, } from "@minecraft/server-ui";
-import { getScore, getMoney, addMoney, startCinematicCamera, show_smartphone_menu, startWarpCountdown, opensetwarpmenu, openSaleConfirmForm, execute_gacha_2, execute_gacha_3, updateBoardIfNeeded, getPlayerQuests, refreshAllBoardQuests, getMarketItems, addMarketItem, removeMarketItem, openMarketMainMenu, openQuestMainMenu, setScore, getPlayerStorage, addItemToStorage, teleportRandomly, WAIT_TIME, CAM_TAG, } from "./utils.js";
+import { getScore, getMoney, addMoney, checkAndConsumeItems, startCinematicCamera, show_smartphone_menu, startWarpCountdown, opensetwarpmenu, openSaleConfirmForm, execute_gacha_2, execute_gacha_3, updateBoardIfNeeded, getPlayerQuests, refreshAllBoardQuests, getMarketItems, addMarketItem, removeMarketItem, openMarketMainMenu, openQuestMainMenu, setScore, getPlayerStorage, addItemToStorage, teleportRandomly, WAIT_TIME, CAM_TAG, } from "./utils.js";
 import { ChestFormData, FurnaceFormData } from "./extensions/forms.js";
 // 20個のクエストプール
 export const QUEST_POOL = {
@@ -3740,6 +3740,113 @@ system.runInterval(() => {
 }, 20); // 20 ticks = 1秒ごとに実行
 // PT（プレイヤーテレポート）の申請状態を一時保存するマップ (キー: 申請された人の名前, 値: 申請した人の名前)
 const ptRequests = new Map();
+const CRAFT_RECIPES = [
+    {
+        id: "bekkei:gacha_ticket",
+        name: "ガチャチケット",
+        requirements: [
+            { id: "minecraft:paper", amount: 10, name: "紙" },
+            { id: "minecraft:gold_nugget", amount: 9, name: "金塊" },
+        ],
+    },
+    {
+        id: "bekkei:stone_breaker",
+        name: "ストーンブレイカー",
+        requirements: [
+            { id: "minecraft:cobblestone", amount: 256, name: "丸石" },
+            { id: "minecraft:diamond_block", amount: 3, name: "ダイヤモンドブロック" },
+            { id: "minecraft:echo_shard", amount: 5, name: "残響のかけら" },
+        ],
+    },
+    {
+        id: "bekkei:orestaff",
+        name: "鉱石杖",
+        requirements: [
+            { id: "minecraft:diamond_block", amount: 16, name: "ダイヤモンドブロック" },
+            { id: "minecraft:redstone_block", amount: 32, name: "レッドストーンブロック" },
+            { id: "minecraft:lapis_block", amount: 32, name: "ラピスラズリブロック" },
+            { id: "minecraft:iron_block", amount: 16, name: "鉄ブロック" },
+            { id: "minecraft:stick", amount: 1, name: "棒" },
+        ],
+    },
+    {
+        id: "bekkei:messhintou",
+        name: "滅震刀",
+        requirements: [
+            { id: "minecraft:diamond", amount: 64, name: "ダイヤモンド" },
+            { id: "minecraft:iron_ingot", amount: 64, name: "鉄インゴット" },
+            { id: "minecraft:gunpowder", amount: 32, name: "火薬" },
+        ],
+    },
+];
+server.system.beforeEvents.startup.subscribe((ev) => {
+    ev.customCommandRegistry.registerCommand({
+        name: "bekkei:craft",
+        description: "素材を使って限定アイテムを製作します - §b構文/craft",
+        permissionLevel: server.CommandPermissionLevel.Any,
+        mandatoryParameters: [],
+        optionalParameters: [],
+    }, (origin) => {
+        const player = origin.sourceEntity;
+        if (!(player instanceof Player)) {
+            return {
+                status: CustomCommandStatus.Failure,
+                message: "プレイヤーのみ実行できます。",
+            };
+        }
+        system.run(() => {
+            const form = new ActionFormData()
+                .title("クラフトメニュー")
+                .body("製作するアイテムを選択してください。");
+            for (const recipe of CRAFT_RECIPES) {
+                const requirements = recipe.requirements
+                    .map((item) => `${item.name}×${item.amount}`)
+                    .join(" / ");
+                form.button(`§l${recipe.name}\n§7素材: ${requirements}`);
+            }
+            form
+                .show(player)
+                .then((response) => {
+                if (response.canceled || response.selection === undefined)
+                    return;
+                const recipe = CRAFT_RECIPES[response.selection];
+                if (!recipe)
+                    return;
+                const inventory = player.getComponent("minecraft:inventory")?.container;
+                if (!inventory) {
+                    player.sendMessage("§c[クラフト失敗] インベントリを取得できませんでした。");
+                    return;
+                }
+                let craftedItem;
+                try {
+                    craftedItem = new ItemStack(recipe.id, 1);
+                }
+                catch (error) {
+                    player.sendMessage(`§c[クラフト失敗] アイテムを作成できませんでした: ${error}`);
+                    return;
+                }
+                if (!checkAndConsumeItems(player, recipe.requirements)) {
+                    player.sendMessage("§c[クラフト失敗] 必要な素材が足りません。");
+                    player.playSound("note.bass");
+                    return;
+                }
+                const leftover = inventory.addItem(craftedItem);
+                if (leftover) {
+                    player.dimension.spawnItem(leftover, player.location);
+                }
+                player.sendMessage(`§a[クラフト成功] ${recipe.name}を製作しました。`);
+                player.playSound("random.levelup");
+            })
+                .catch((error) => {
+                player.sendMessage(`§c[クラフトエラー] ${error}`);
+            });
+        });
+        return {
+            status: CustomCommandStatus.Success,
+            message: "§aクラフトメニューを開きます。",
+        };
+    });
+});
 server.system.beforeEvents.startup.subscribe((ev) => {
     // ==========================================
     // PT統合コマンド (/bekkei:pt <アクション> <相手のゲーマータグ>)
@@ -3804,7 +3911,7 @@ server.system.beforeEvents.startup.subscribe((ev) => {
                     ptRequests.set(targetPlayer.name, player.name);
                     player.sendMessage(`§a[PT] §e${targetPlayer.name}§f にプレイヤーテレポート申請を送信しました。`);
                     targetPlayer.sendMessage(`§a[PT] §e${player.name}§f からプレイヤーテレポート申請が届いています。`);
-                    targetPlayer.sendMessage(`§a[PT] 許可する場合は §b/bekkei:pt accept ${player.name} §fを実行してください。`);
+                    targetPlayer.sendMessage(`§a[PT] 許可する場合は §b/pt accept ${player.name} §fを実行してください。`);
                     targetPlayer.playSound("random.click", { volume: 1.0, pitch: 1.0 });
                     server.system.runTimeout(() => {
                         if (ptRequests.get(targetPlayer.name) === player.name) {
