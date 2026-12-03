@@ -1,43 +1,223 @@
-import * as server from '@minecraft/server';
-import { world, system, Player, CommandPermissionLevel, GameMode, EntityComponentTypes, CustomCommandParamType, EntityDamageCause, ItemStack, CustomCommandStatus } from "@minecraft/server";
+import * as server from "@minecraft/server";
+import { world, system, Player, CommandPermissionLevel, GameMode, EntityComponentTypes, CustomCommandParamType, EntityDamageCause, ItemStack, CustomCommandStatus, } from "@minecraft/server";
 import { ActionFormData, ModalFormData, CustomForm, ObservableString, ObservableNumber, } from "@minecraft/server-ui";
-import { getScore, getMoney, addMoney, startCinematicCamera, show_smartphone_menu, startWarpCountdown, opensetwarpmenu, openSaleConfirmForm, execute_gacha_2, execute_gacha_3, updateBoardIfNeeded, getPlayerQuests, refreshAllBoardQuests, getMarketItems, addMarketItem, removeMarketItem, openMarketMainMenu, openQuestMainMenu, setScore, getPlayerStorage, addItemToStorage, teleportRandomly, WAIT_TIME, CAM_TAG } from "./utils.js";
-import { ChestFormData, FurnaceFormData } from './extensions/forms.js';
+import { getScore, getMoney, addMoney, startCinematicCamera, show_smartphone_menu, startWarpCountdown, opensetwarpmenu, openSaleConfirmForm, execute_gacha_2, execute_gacha_3, updateBoardIfNeeded, getPlayerQuests, refreshAllBoardQuests, getMarketItems, addMarketItem, removeMarketItem, openMarketMainMenu, openQuestMainMenu, setScore, getPlayerStorage, addItemToStorage, teleportRandomly, WAIT_TIME, CAM_TAG, } from "./utils.js";
+import { ChestFormData, FurnaceFormData } from "./extensions/forms.js";
 // 20個のクエストプール
 export const QUEST_POOL = {
-    "quest_1": { title: "木材の調達", description: "拠点の補修に使う「オークの原木」を5個集めてほしい。", targetId: "minecraft:oak_log", targetAmount: 5, targetText: "オークの原木", rewardId: "minecraft:emerald", rewardAmount: 3, rewardText: "エメラルド 3個" },
-    "quest_2": { title: "炭鉱の支援", description: "鍛冶屋の燃料が足りない。「鉄インゴット」を3個届けてくれ。", targetId: "minecraft:iron_ingot", targetAmount: 3, targetText: "鉄インゴット", rewardId: "minecraft:gold_ingot", rewardAmount: 2, rewardText: "金インゴット 2個" },
-    "quest_3": { title: "石材の確保", description: "倉庫の土台を作る。「丸石」を32個持ってきてほしい。", targetId: "minecraft:cobblestone", targetAmount: 32, targetText: "丸石", rewardId: "minecraft:coal", rewardAmount: 8, rewardText: "石炭 8個" },
-    "quest_4": { title: "食料の備蓄", description: "遠征用の食料が不足している。「パン」を6個頼む。", targetId: "minecraft:bread", targetAmount: 6, targetText: "パン", rewardId: "minecraft:emerald", rewardAmount: 2, rewardText: "エメラルド 2個" },
-    "quest_5": { title: "夜道の灯り", description: "村の湧き潰しをしたい。「松明」を16本分けてくれ。", targetId: "minecraft:torch", targetAmount: 16, targetText: "松明", rewardId: "minecraft:iron_ingot", rewardAmount: 1, rewardText: "鉄インゴット 1個" },
-    "quest_6": { title: "砂漠の恵み", description: "ガラスを作るための「砂」を20個集めてほしい。", targetId: "minecraft:sand", targetAmount: 20, targetText: "砂", rewardId: "minecraft:emerald", rewardAmount: 1, rewardText: "エメラルド 1個" },
-    "quest_7": { title: "製図家の依頼", description: "新しい地図を書きたい。「紙」を10枚届けてくれ。", targetId: "minecraft:paper", targetAmount: 10, targetText: "紙", rewardId: "minecraft:emerald", rewardAmount: 2, rewardText: "エメラルド 2個" },
-    "quest_8": { title: "矢の生産", description: "防衛用の矢を作るため「白樺の原木」を8個回収してほしい。", targetId: "minecraft:birch_log", targetAmount: 8, targetText: "白樺の原木", rewardId: "minecraft:flint", rewardAmount: 4, rewardText: "火打ち石 4個" },
-    "quest_9": { title: "革製品の修理", description: "防具の修繕に使う「革」を4枚集めて届けてくれ。", targetId: "minecraft:leather", targetAmount: 4, targetText: "革", rewardId: "minecraft:emerald", rewardAmount: 3, rewardText: "エメラルド 3個" },
-    "quest_10": { title: "農場の手伝い", description: "種まきの季節だ。「小麦の種」を15個持ってきてほしい。", targetId: "minecraft:wheat_seeds", targetAmount: 15, targetText: "小麦の種", rewardId: "minecraft:bone_meal", rewardAmount: 6, rewardText: "骨粉 6個" },
-    "quest_11": { title: "医療の発展", description: "怪我人の治療に使う「大釜」を1個クラフトしてくれ。", targetId: "minecraft:cauldron", targetAmount: 1, targetText: "大釜", rewardId: "minecraft:glistering_melon_slice", rewardAmount: 2, rewardText: "輝くスイカの薄切り 2個" },
-    "quest_12": { title: "鉱山の贅沢", description: "ツルハシを補強したい。「ダイヤモンド」を1個譲ってくれ。", targetId: "minecraft:diamond", targetAmount: 1, targetText: "ダイヤモンド", rewardId: "minecraft:emerald", rewardAmount: 12, rewardText: "エメラルド 12個" },
-    "quest_13": { title: "羊毛の注文", description: "ベッドの増産に必要な「白色の羊毛」を6個集めてほしい。", targetId: "minecraft:white_wool", targetAmount: 6, targetText: "白色の羊毛", rewardId: "minecraft:shears", rewardAmount: 1, rewardText: "ハサミ 1個" },
-    "quest_14": { title: "粘土の収集", description: "レンガの家を建てたい。「粘土玉」を12個届けてくれ。", targetId: "minecraft:clay_ball", targetAmount: 12, targetText: "粘土玉", rewardId: "minecraft:emerald", rewardAmount: 2, rewardText: "エメラルド 2個" },
-    "quest_15": { title: "弓兵の強化", description: "弦を張るための「糸」を8本集めて持ってきてほしい。", targetId: "minecraft:string", targetAmount: 8, targetText: "糸", rewardId: "minecraft:arrow", rewardAmount: 16, rewardText: "矢 16本" },
-    "quest_16": { title: "甘味の誘惑", description: "子供たちへのご褒美に「砂糖」を5個届けてくれ。", targetId: "minecraft:sugar", targetAmount: 5, targetText: "砂糖", rewardId: "minecraft:cookie", rewardAmount: 4, rewardText: "クッキー 4個" },
-    "quest_17": { title: "装飾の赤", description: "絨毯を染めるための「赤色の染料」を6個頼む。", targetId: "minecraft:red_dye", targetAmount: 6, targetText: "赤色の染料", rewardId: "minecraft:emerald", rewardAmount: 1, rewardText: "エメラルド 1個" },
-    "quest_18": { title: "高級な床材", description: "床の張替えに使う「滑らかな石」を10個持ってきてほしい。", targetId: "minecraft:smooth_stone", targetAmount: 10, targetText: "滑らかな石", rewardId: "minecraft:iron_ingot", rewardAmount: 3, rewardText: "鉄インゴット 3個" },
-    "quest_19": { title: "発破の準備", description: "障害物を吹き飛ばす「火薬」を4個集めてくれ。", targetId: "minecraft:gunpowder", targetAmount: 4, targetText: "火薬", rewardId: "minecraft:emerald", rewardAmount: 4, rewardText: "エメラルド 4個" },
-    "quest_20": { title: "未知の結晶", description: "エンチャントの実験に使う「ラピスラズリ」を8個届けてくれ。", targetId: "minecraft:lapis_lazuli", targetAmount: 8, targetText: "ラピスラズリ", rewardId: "minecraft:gold_nugget", rewardAmount: 9, rewardText: "金塊 9個" }
+    quest_1: {
+        title: "木材の調達",
+        description: "拠点の補修に使う「オークの原木」を5個集めてほしい。",
+        targetId: "minecraft:oak_log",
+        targetAmount: 5,
+        targetText: "オークの原木",
+        rewardId: "minecraft:emerald",
+        rewardAmount: 3,
+        rewardText: "エメラルド 3個",
+    },
+    quest_2: {
+        title: "炭鉱の支援",
+        description: "鍛冶屋の燃料が足りない。「鉄インゴット」を3個届けてくれ。",
+        targetId: "minecraft:iron_ingot",
+        targetAmount: 3,
+        targetText: "鉄インゴット",
+        rewardId: "minecraft:gold_ingot",
+        rewardAmount: 2,
+        rewardText: "金インゴット 2個",
+    },
+    quest_3: {
+        title: "石材の確保",
+        description: "倉庫の土台を作る。「丸石」を32個持ってきてほしい。",
+        targetId: "minecraft:cobblestone",
+        targetAmount: 32,
+        targetText: "丸石",
+        rewardId: "minecraft:coal",
+        rewardAmount: 8,
+        rewardText: "石炭 8個",
+    },
+    quest_4: {
+        title: "食料の備蓄",
+        description: "遠征用の食料が不足している。「パン」を6個頼む。",
+        targetId: "minecraft:bread",
+        targetAmount: 6,
+        targetText: "パン",
+        rewardId: "minecraft:emerald",
+        rewardAmount: 2,
+        rewardText: "エメラルド 2個",
+    },
+    quest_5: {
+        title: "夜道の灯り",
+        description: "村の湧き潰しをしたい。「松明」を16本分けてくれ。",
+        targetId: "minecraft:torch",
+        targetAmount: 16,
+        targetText: "松明",
+        rewardId: "minecraft:iron_ingot",
+        rewardAmount: 1,
+        rewardText: "鉄インゴット 1個",
+    },
+    quest_6: {
+        title: "砂漠の恵み",
+        description: "ガラスを作るための「砂」を20個集めてほしい。",
+        targetId: "minecraft:sand",
+        targetAmount: 20,
+        targetText: "砂",
+        rewardId: "minecraft:emerald",
+        rewardAmount: 1,
+        rewardText: "エメラルド 1個",
+    },
+    quest_7: {
+        title: "製図家の依頼",
+        description: "新しい地図を書きたい。「紙」を10枚届けてくれ。",
+        targetId: "minecraft:paper",
+        targetAmount: 10,
+        targetText: "紙",
+        rewardId: "minecraft:emerald",
+        rewardAmount: 2,
+        rewardText: "エメラルド 2個",
+    },
+    quest_8: {
+        title: "矢の生産",
+        description: "防衛用の矢を作るため「白樺の原木」を8個回収してほしい。",
+        targetId: "minecraft:birch_log",
+        targetAmount: 8,
+        targetText: "白樺の原木",
+        rewardId: "minecraft:flint",
+        rewardAmount: 4,
+        rewardText: "火打ち石 4個",
+    },
+    quest_9: {
+        title: "革製品の修理",
+        description: "防具の修繕に使う「革」を4枚集めて届けてくれ。",
+        targetId: "minecraft:leather",
+        targetAmount: 4,
+        targetText: "革",
+        rewardId: "minecraft:emerald",
+        rewardAmount: 3,
+        rewardText: "エメラルド 3個",
+    },
+    quest_10: {
+        title: "農場の手伝い",
+        description: "種まきの季節だ。「小麦の種」を15個持ってきてほしい。",
+        targetId: "minecraft:wheat_seeds",
+        targetAmount: 15,
+        targetText: "小麦の種",
+        rewardId: "minecraft:bone_meal",
+        rewardAmount: 6,
+        rewardText: "骨粉 6個",
+    },
+    quest_11: {
+        title: "医療の発展",
+        description: "怪我人の治療に使う「大釜」を1個クラフトしてくれ。",
+        targetId: "minecraft:cauldron",
+        targetAmount: 1,
+        targetText: "大釜",
+        rewardId: "minecraft:glistering_melon_slice",
+        rewardAmount: 2,
+        rewardText: "輝くスイカの薄切り 2個",
+    },
+    quest_12: {
+        title: "鉱山の贅沢",
+        description: "ツルハシを補強したい。「ダイヤモンド」を1個譲ってくれ。",
+        targetId: "minecraft:diamond",
+        targetAmount: 1,
+        targetText: "ダイヤモンド",
+        rewardId: "minecraft:emerald",
+        rewardAmount: 12,
+        rewardText: "エメラルド 12個",
+    },
+    quest_13: {
+        title: "羊毛の注文",
+        description: "ベッドの増産に必要な「白色の羊毛」を6個集めてほしい。",
+        targetId: "minecraft:white_wool",
+        targetAmount: 6,
+        targetText: "白色の羊毛",
+        rewardId: "minecraft:shears",
+        rewardAmount: 1,
+        rewardText: "ハサミ 1個",
+    },
+    quest_14: {
+        title: "粘土の収集",
+        description: "レンガの家を建てたい。「粘土玉」を12個届けてくれ。",
+        targetId: "minecraft:clay_ball",
+        targetAmount: 12,
+        targetText: "粘土玉",
+        rewardId: "minecraft:emerald",
+        rewardAmount: 2,
+        rewardText: "エメラルド 2個",
+    },
+    quest_15: {
+        title: "弓兵の強化",
+        description: "弦を張るための「糸」を8本集めて持ってきてほしい。",
+        targetId: "minecraft:string",
+        targetAmount: 8,
+        targetText: "糸",
+        rewardId: "minecraft:arrow",
+        rewardAmount: 16,
+        rewardText: "矢 16本",
+    },
+    quest_16: {
+        title: "甘味の誘惑",
+        description: "子供たちへのご褒美に「砂糖」を5個届けてくれ。",
+        targetId: "minecraft:sugar",
+        targetAmount: 5,
+        targetText: "砂糖",
+        rewardId: "minecraft:cookie",
+        rewardAmount: 4,
+        rewardText: "クッキー 4個",
+    },
+    quest_17: {
+        title: "装飾の赤",
+        description: "絨毯を染めるための「赤色の染料」を6個頼む。",
+        targetId: "minecraft:red_dye",
+        targetAmount: 6,
+        targetText: "赤色の染料",
+        rewardId: "minecraft:emerald",
+        rewardAmount: 1,
+        rewardText: "エメラルド 1個",
+    },
+    quest_18: {
+        title: "高級な床材",
+        description: "床の張替えに使う「滑らかな石」を10個持ってきてほしい。",
+        targetId: "minecraft:smooth_stone",
+        targetAmount: 10,
+        targetText: "滑らかな石",
+        rewardId: "minecraft:iron_ingot",
+        rewardAmount: 3,
+        rewardText: "鉄インゴット 3個",
+    },
+    quest_19: {
+        title: "発破の準備",
+        description: "障害物を吹き飛ばす「火薬」を4個集めてくれ。",
+        targetId: "minecraft:gunpowder",
+        targetAmount: 4,
+        targetText: "火薬",
+        rewardId: "minecraft:emerald",
+        rewardAmount: 4,
+        rewardText: "エメラルド 4個",
+    },
+    quest_20: {
+        title: "未知の結晶",
+        description: "エンチャントの実験に使う「ラピスラズリ」を8個届けてくれ。",
+        targetId: "minecraft:lapis_lazuli",
+        targetAmount: 8,
+        targetText: "ラピスラズリ",
+        rewardId: "minecraft:gold_nugget",
+        rewardAmount: 9,
+        rewardText: "金塊 9個",
+    },
 };
 //  【設定箇所】ガチャボタンの座標設定
 const GACHA_BUTTON_3 = {
     dimension: "overworld",
     x: -6,
     y: 64,
-    z: 15
+    z: 15,
 };
 const GACHA_BUTTON_2 = {
     dimension: "overworld",
     x: -10,
     y: 64,
-    z: 15
+    z: 15,
 };
 system.afterEvents.scriptEventReceive.subscribe((event) => {
     const player = event.sourceEntity;
@@ -65,7 +245,7 @@ system.afterEvents.scriptEventReceive.subscribe((event) => {
     }
 });
 // カスタムコマンド登録 (bank)
-server.system.beforeEvents.startup.subscribe(ev => {
+server.system.beforeEvents.startup.subscribe((ev) => {
     ev.customCommandRegistry.registerCommand({
         name: "bekkei:bank",
         description: "現在のプリぺ金額を表示 - §b構文/bank",
@@ -73,6 +253,7 @@ server.system.beforeEvents.startup.subscribe(ev => {
         mandatoryParameters: [],
         optionalParameters: [],
     }, (origin, args) => {
+        // 修正ポイント2: 第2引数「args」を追加（仕様上必須）
         // 修正ポイント1: 実行したプレイヤーのEntityから名前(name)を取得する
         const player = origin.sourceEntity;
         if (!player)
@@ -84,7 +265,7 @@ server.system.beforeEvents.startup.subscribe(ev => {
         }, 1);
     });
 });
-server.system.beforeEvents.startup.subscribe(ev => {
+server.system.beforeEvents.startup.subscribe((ev) => {
     // ⭕ エラー回避のため、Enum名に「bekkei:」のネームスペースを追加します
     ev.customCommandRegistry.registerCommand({
         name: "bekkei:quest",
@@ -99,9 +280,12 @@ server.system.beforeEvents.startup.subscribe(ev => {
     });
 });
 // --- カスタムコマンド登録処理 ---
-server.system.beforeEvents.startup.subscribe(ev => {
+server.system.beforeEvents.startup.subscribe((ev) => {
     const intParamType = server.CustomCommandParamType.Int || server.CustomCommandParamType.Integer;
-    ev.customCommandRegistry.registerEnum("bekkei:marketselect", ["open", "sale"]);
+    ev.customCommandRegistry.registerEnum("bekkei:marketselect", [
+        "open",
+        "sale",
+    ]);
     ev.customCommandRegistry.registerCommand({
         name: "bekkei:market",
         description: "おつかいのコマンド - 構文§b/market open§r または §b/market sale <個数> <価格>",
@@ -109,19 +293,19 @@ server.system.beforeEvents.startup.subscribe(ev => {
         mandatoryParameters: [
             {
                 name: "bekkei:marketselect",
-                type: server.CustomCommandParamType.Enum
-            }
+                type: server.CustomCommandParamType.Enum,
+            },
         ],
         // ⭕ 個数（amount）と 価格（price）の2つの引数を順番に受け取れるように拡張
         optionalParameters: [
             {
                 name: "amount",
-                type: intParamType
+                type: intParamType,
             },
             {
                 name: "price",
-                type: intParamType
-            }
+                type: intParamType,
+            },
         ],
     }, (origin, arg1, arg2, arg3) => {
         const questselect = arg1;
@@ -173,19 +357,19 @@ const BETA_TRADE_BUTTON1 = {
     dimension: "overworld",
     x: 12,
     y: 64,
-    z: 15
+    z: 15,
 };
 const BETA_TRADE_BUTTON2 = {
     dimension: "overworld",
     x: 11,
     y: 64,
-    z: 15
+    z: 15,
 };
 const BETA_TRADE_BUTTON3 = {
     dimension: "overworld",
     x: 10,
     y: 64,
-    z: 15
+    z: 15,
 };
 // ---  ボタンが押された時の判定イベント ---
 world.afterEvents.playerInteractWithBlock.subscribe((event) => {
@@ -225,7 +409,9 @@ function beta_trade(player, cost, reward, costNo, rewardNo) {
     // 2. 【修正】総所持数が「必要数（costNo）」に満たない場合はエラー
     if (currentOwnedCount < costNo) {
         // アイテム名（ID）の表示を少し分かりやすく整形
-        const friendlyCostName = cost.replace("minecraft:", "").replace("bekkei:", "");
+        const friendlyCostName = cost
+            .replace("minecraft:", "")
+            .replace("bekkei:", "");
         player.sendMessage(`§4§l${friendlyCostName}が足りません！（必要数: ${costNo}個 / 所持数: ${currentOwnedCount}個）`);
         return;
     }
@@ -274,14 +460,16 @@ world.afterEvents.playerInteractWithBlock.subscribe((event) => {
         execute_gacha_3(player);
     }
 });
-server.system.beforeEvents.startup.subscribe(ev => {
+server.system.beforeEvents.startup.subscribe((ev) => {
     ev.itemComponentRegistry.registerCustomComponent("bekkei:frozen_skill", {
         onUse(event) {
             const player = event.source;
             player.sendMessage("スキル発動");
             player.runCommand("execute positioned ~ ~1 ~ run summon bekkei:hyoudan 氷弾うおｗ ^ ^ ^1");
-            player.runCommand("tag @n[type=bekkei:hyoudan,name=氷弾うおｗ] add " + player.name + "hyoudan");
-        }
+            player.runCommand("tag @n[type=bekkei:hyoudan,name=氷弾うおｗ] add " +
+                player.name +
+                "hyoudan");
+        },
     });
 });
 const cooldowns = new Map();
@@ -309,11 +497,11 @@ world.afterEvents.itemUse.subscribe((event) => {
         const radius = 2.0;
         const markers = [];
         for (let i = 0; i < particleCount; i++) {
-            const angle = (i * (360 / particleCount)) * (Math.PI / 180);
+            const angle = i * (360 / particleCount) * (Math.PI / 180);
             const spawnPos = {
                 x: player.location.x + Math.cos(angle) * radius,
                 y: player.location.y + 0.1,
-                z: player.location.z + Math.sin(angle) * radius
+                z: player.location.z + Math.sin(angle) * radius,
             };
             const marker = dimension.spawnEntity("minecraft:armor_stand", spawnPos);
             marker.addEffect("invisibility", 40, { showParticles: false });
@@ -328,7 +516,7 @@ world.afterEvents.itemUse.subscribe((event) => {
             }
             catch (e) { }
             if (tickCount > 14 || !isPlayerValid) {
-                markers.forEach(m => {
+                markers.forEach((m) => {
                     try {
                         if (m.entity && m.entity.isValid) {
                             m.entity.remove();
@@ -339,17 +527,17 @@ world.afterEvents.itemUse.subscribe((event) => {
                 system.clearRun(intervalId);
                 return;
             }
-            markers.forEach(m => {
+            markers.forEach((m) => {
                 try {
                     if (!m.entity || !m.entity.isValid)
                         return;
-                    const currentAngle = m.baseAngle + (tickCount * 0.3);
-                    const currentY = player.location.y + 0.1 + (tickCount * 0.1);
-                    const currentRadius = radius * (1 - (tickCount * 0.03));
+                    const currentAngle = m.baseAngle + tickCount * 0.3;
+                    const currentY = player.location.y + 0.1 + tickCount * 0.1;
+                    const currentRadius = radius * (1 - tickCount * 0.03);
                     const newPos = {
                         x: player.location.x + Math.cos(currentAngle) * currentRadius,
                         y: currentY,
-                        z: player.location.z + Math.sin(currentAngle) * currentRadius
+                        z: player.location.z + Math.sin(currentAngle) * currentRadius,
                     };
                     m.entity.teleport(newPos);
                     dimension.spawnParticle("minecraft:blue_flame_particle", newPos);
@@ -382,7 +570,7 @@ world.afterEvents.itemUse.subscribe((event) => {
                 bullets.push({
                     pos: { x: headLoc.x, y: headLoc.y, z: headLoc.z },
                     dir: { x: dirX, y: viewDir.y, z: dirZ },
-                    life: 0
+                    life: 0,
                 });
             }
             const intervalWrapper = {};
@@ -401,7 +589,7 @@ world.afterEvents.itemUse.subscribe((event) => {
                     const nearbyEntities = dimension.getEntities({
                         location: bullet.pos,
                         maxDistance: 8.0,
-                        excludeFamilies: ["inanimate"]
+                        excludeFamilies: ["inanimate"],
                     });
                     let target = null;
                     let minDist = 999;
@@ -439,15 +627,19 @@ world.afterEvents.itemUse.subscribe((event) => {
                         if (isTargetValid) {
                             const targetLoc = target.location;
                             const toTargetX = targetLoc.x - bullet.pos.x;
-                            const toTargetY = (targetLoc.y + 1.0) - bullet.pos.y;
+                            const toTargetY = targetLoc.y + 1.0 - bullet.pos.y;
                             const toTargetZ = targetLoc.z - bullet.pos.z;
-                            const len = Math.sqrt(toTargetX * toTargetX + toTargetY * toTargetY + toTargetZ * toTargetZ);
+                            const len = Math.sqrt(toTargetX * toTargetX +
+                                toTargetY * toTargetY +
+                                toTargetZ * toTargetZ);
                             if (len > 0) {
                                 const homingStrength = 0.25;
                                 bullet.dir.x += (toTargetX / len) * homingStrength;
                                 bullet.dir.y += (toTargetY / len) * homingStrength;
                                 bullet.dir.z += (toTargetZ / len) * homingStrength;
-                                const currentLen = Math.sqrt(bullet.dir.x * bullet.dir.x + bullet.dir.y * bullet.dir.y + bullet.dir.z * bullet.dir.z);
+                                const currentLen = Math.sqrt(bullet.dir.x * bullet.dir.x +
+                                    bullet.dir.y * bullet.dir.y +
+                                    bullet.dir.z * bullet.dir.z);
                                 if (currentLen > 0) {
                                     bullet.dir.x /= currentLen;
                                     bullet.dir.y /= currentLen;
@@ -465,7 +657,7 @@ world.afterEvents.itemUse.subscribe((event) => {
                     const hitEntities = dimension.getEntities({
                         location: bullet.pos,
                         maxDistance: 1.5,
-                        excludeFamilies: ["inanimate"]
+                        excludeFamilies: ["inanimate"],
                     });
                     for (const hit of hitEntities) {
                         // 【変更】プレイヤー自身にはダメージを与えない
@@ -487,7 +679,7 @@ world.afterEvents.itemUse.subscribe((event) => {
                                 try {
                                     hit.applyDamage(100, {
                                         cause: "magic",
-                                        damagingEntity: player
+                                        damagingEntity: player,
                                     });
                                     hit.runCommand("effect @s slowness 4 1 true");
                                 }
@@ -509,7 +701,8 @@ world.afterEvents.itemUse.subscribe((event) => {
 world.afterEvents.entityHurt.subscribe((event) => {
     const damageSource = event.damageSource;
     const target = event.hurtEntity;
-    if (damageSource.damagingEntity && damageSource.damagingEntity.typeId === "minecraft:player") {
+    if (damageSource.damagingEntity &&
+        damageSource.damagingEntity.typeId === "minecraft:player") {
         const player = damageSource.damagingEntity;
         const inventory = player.getComponent("inventory");
         if (inventory && inventory.container) {
@@ -563,7 +756,8 @@ world.afterEvents.entityHitEntity.subscribe((event) => {
         return;
     const inventory = attacker.getComponent("minecraft:inventory");
     const selectedItem = inventory.container.getItem(attacker.selectedSlotIndex);
-    if (!selectedItem || selectedItem.typeId !== "bekkei:destructionseismic_sword")
+    if (!selectedItem ||
+        selectedItem.typeId !== "bekkei:destructionseismic_sword")
         return;
     let damage = 2;
     let radius = 2;
@@ -575,7 +769,7 @@ world.afterEvents.entityHitEntity.subscribe((event) => {
     }
     const nearbyEntities = attacker.dimension.getEntities({
         location: target.location,
-        maxDistance: radius
+        maxDistance: radius,
     });
     for (const entity of nearbyEntities) {
         if (entity.id === attacker.id)
@@ -606,42 +800,72 @@ const LORE_ITEMS = [
     {
         id: "bekkei:frozen_rod",
         lore: {
-            "ja_JP": ["§4伝説の杖", "§9凍りついたのは大地か、心か", "その答えは杖のみが知る"],
-            "en_US": ["§4Legendary Staff", "§9Did the earth freeze, or the heart?", "Only the staff knows the answer."]
-        }
+            ja_JP: [
+                "§4伝説の杖",
+                "§9凍りついたのは大地か、心か",
+                "その答えは杖のみが知る",
+            ],
+            en_US: [
+                "§4Legendary Staff",
+                "§9Did the earth freeze, or the heart?",
+                "Only the staff knows the answer.",
+            ],
+        },
     },
     {
         id: "bekkei:fire_rod",
         lore: {
-            "ja_JP": ["§4伝説の杖", "§9天より落ちし炎を宿す霊杖", "振るえば、紅蓮の波が地を覆う"],
-            "en_US": ["§4Legendary Staff", "§9Spirit staff harboring heavenly flames", "Swing it to engulf the land in crimson waves."]
-        }
+            ja_JP: [
+                "§4伝説の杖",
+                "§9天より落ちし炎を宿す霊杖",
+                "振るえば、紅蓮の波が地を覆う",
+            ],
+            en_US: [
+                "§4Legendary Staff",
+                "§9Spirit staff harboring heavenly flames",
+                "Swing it to engulf the land in crimson waves.",
+            ],
+        },
     },
     {
         id: "bekkei:summergacha_ticket",
         lore: {
-            "ja_JP": ["§d夏のガチャを回せるガチャチケット", "夏イベ終わったら価値が上がる？"],
-            "en_US": ["§dSummer Gacha Ticket", "Will its value rise after the summer event ends?"]
-        }
+            ja_JP: [
+                "§d夏のガチャを回せるガチャチケット",
+                "夏イベ終わったら価値が上がる？",
+            ],
+            en_US: [
+                "§dSummer Gacha Ticket",
+                "Will its value rise after the summer event ends?",
+            ],
+        },
     },
     {
         id: "bekkei:gacha_ticket",
         lore: {
-            "ja_JP": ["§9ガチャを回せるガチャチケット", "どんなガチャでも回せる"],
-            "en_US": ["§9Gacha Ticket", "Can be used on any gacha machine."]
-        }
+            ja_JP: ["§9ガチャを回せるガチャチケット", "どんなガチャでも回せる"],
+            en_US: ["§9Gacha Ticket", "Can be used on any gacha machine."],
+        },
     },
     {
         id: "bekkei:messhintou",
         lore: {
-            "ja_JP": ["§4伝説の刀", "§9かつて大地を断ち割ったとされる妖刀", "振るう者の力に応じて震域を拡げる"],
-            "en_US": ["§4Legendary Katana", "§9A cursed blade said to have once split the earth", "Expands its seismic domain based on the wielder's power."]
-        }
+            ja_JP: [
+                "§4伝説の刀",
+                "§9かつて大地を断ち割ったとされる妖刀",
+                "振るう者の力に応じて震域を拡げる",
+            ],
+            en_US: [
+                "§4Legendary Katana",
+                "§9A cursed blade said to have once split the earth",
+                "Expands its seismic domain based on the wielder's power.",
+            ],
+        },
     },
     {
         id: "bekkei:halloween_scythe",
         lore: {
-            "ja_JP": [
+            ja_JP: [
                 "§6§l【深淵の骸鎌】ハロウィンサイス",
                 "§9永劫なる深淵より認められし§7§l《闇の世界の覇者》§r§9へと、",
                 "§6宿命の王ハロウィンキング§9より下されし§6§l『万聖節の王権』§r",
@@ -649,9 +873,9 @@ const LORE_ITEMS = [
                 "§4刃に埋め込まれし「生贄の魂」は、自律型怪異『パンプキン』へと変貌を遂げている。",
                 "§e《常時発動》幽幻の傀儡（パンプキンダミー）：主の影より現れし肉体の盾、あるいは狂気の眷属が従う。",
                 "§c《右クリック》常闇の処刑人（ハロウィンハンター）：二大冥王の神威を宿し、二十五宇宙（25マス）圏内の標的へ瞬刻の跳躍。無防備な首筋を断頭し、確定即死（デス・ディメンション）をもたらす。",
-                "§a《左クリック》宵闇の暗殺者（ハロウィンアサシン）：死の暴嵐を纏い、視線の先へと超高速突進。進路上のあらゆる生命を切り刻む刹那の刃。"
+                "§a《左クリック》宵闇の暗殺者（ハロウィンアサシン）：死の暴嵐を纏い、視線の先へと超高速突進。進路上のあらゆる生命を切り刻む刹那の刃。",
             ],
-            "en_US": [
+            en_US: [
                 "§6§l[Abyssal Scythe] Halloween Scythe",
                 "§9Bestowed by the destined King, the §6Halloween King§9, to the §7§l<Lord of the Dark World>§r§9 recognized by the eternal abyss,",
                 "§6§l'The Sovereignty of Allhallowtide'§r",
@@ -659,131 +883,197 @@ const LORE_ITEMS = [
                 "§4The 'Sacrificial Soul' embedded in the blade has transformed into an autonomous specter 'Pumpkin'.",
                 "§e<Passive> Phantasmal Puppet (Pumpkin Dummy): A physical shield rising from the master's shadow.",
                 "§c<Right Click> Executioner of Everlasting Darkness: Grants instant death within 25 blocks.",
-                "§a<Left Click> Assassin of the Gloom: A high-speed dash slicing through all life in its path."
-            ]
-        }
+                "§a<Left Click> Assassin of the Gloom: A high-speed dash slicing through all life in its path.",
+            ],
+        },
     },
     {
         id: "bekkei:momiji_ougi",
         lore: {
-            "ja_JP": [
+            ja_JP: [
                 "§6§l【万秋の神扇】もみじの扇",
                 "§9霊峰の古木より百年に一度だけ舞い落ちると伝承されし奇跡の神扇。",
                 "§dこの扇を手にする者は、森羅万象の秋を統べる《紅葉の王》へと即位する――。",
                 "§4掌に宿る王権は、一振りの風で戦場を鮮やかな血色の落葉で埋め尽くす。",
                 "§c§l《右クリック》紅葉の導き（もみじロード）：主の歩みに従い、天より大いなる紅葉の雨を降らせる神術。",
                 "§4※代償として、発動中は術者の精神が侵され、移動速度が著しく低下（鈍化）する。",
-                "§a§l《左クリック》千楓連斬（かえでラッシュ）：刹那の刃が標的に肉薄した瞬間、猛り狂う落葉の追撃が二度奔る。"
+                "§a§l《左クリック》千楓連斬（かえでラッシュ）：刹那の刃が標的に肉薄した瞬間、猛り狂う落葉の追撃が二度奔る。",
             ],
-            "en_US": [
+            en_US: [
                 "§6§l[Divine Fan of Autumn] Maple Fan",
                 "§9A miraculous divine fan said to flutter down from the ancient trees of the sacred peak once every century.",
                 "§dHe who holds this fan ascends as the <King of Autumn> ruling all creation--.",
                 "§4The sovereignty in the palm fills the battlefield with vivid crimson fallen leaves with a single wave of wind.",
                 "§c<Right Click> Guidance of Momiji: Summons a great rain of autumn leaves from the heavens.",
                 "§4*Sacrifice: The wielder's mind is afflicted, significantly reducing movement speed while active.",
-                "§a<Left Click> Thousand Maple Rush: Unleashes a furious flurry of fallen leaves upon closing in."
-            ]
-        }
+                "§a<Left Click> Thousand Maple Rush: Unleashes a furious flurry of fallen leaves upon closing in.",
+            ],
+        },
     },
     {
         id: "bekkei:orestaff",
         lore: {
-            "ja_JP": [
+            ja_JP: [
                 "§l§4鉱§1石§b杖",
                 "§9大地の奥深くに眠る無数の鉱石と魔力が融合し誕生せし神秘の宝杖。",
                 "§d握りし者へ秘められた大地の脈動を与え、万物を惹きつける《輝石の支配者》とならん――。",
                 "§4ダイヤモンド・レッドストーン・ラピスラズリ・鉄の結晶が眩い輝きを放っている。",
                 "§c§l《右クリック》輝石の弾丸（オーア・バースト）：触媒を消費することなく、秘められた脈動の塊を放ち遠方の敵を穿つ。",
-                "§a§l《左クリック》重力圧殺（グラビティ・スロー）：打撃を与えた相手に激甚なる大地の重圧を掛け、移動速度を著しく低下させる。"
+                "§a§l《左クリック》重力圧殺（グラビティ・スロー）：打撃を与えた相手に激甚なる大地の重圧を掛け、移動速度を著しく低下させる。",
             ],
-            "en_US": [
+            en_US: [
                 "§l§4Ore §1Staff",
                 "§9A mystical treasure staff born from the fusion of countless ores and magic sleeping deep within the earth.",
                 "§dGrants the hidden pulse of the earth to its wielder, making them the <Ruler of Bright Stones>--.",
                 "§4Diamond, redstone, lapis lazuli, and iron crystals radiate a dazzling brilliance.",
                 "§c<Right Click> Ore Burst: Fires a condensed pulse of earth to pierce distant enemies without consuming catalysts.",
-                "§a<Left Click> Gravity Throw: Inflicts heavy earth pressure on the target, significantly lowering movement speed."
-            ]
+                "§a<Left Click> Gravity Throw: Inflicts heavy earth pressure on the target, significantly lowering movement speed.",
+            ],
         },
     },
     {
         id: "bekkei:suishou",
         lore: {
-            "ja_JP": ["§7本当は二酸化ケイ素が結晶してできた鉱物の総称", "地底で最も身近に輝く透明な結晶"],
-            "en_US": ["§7A general term for minerals formed by crystallized silicon dioxide.", "The most common transparent crystal shining underground."]
-        }
+            ja_JP: [
+                "§7本当は二酸化ケイ素が結晶してできた鉱物の総称",
+                "地底で最も身近に輝く透明な結晶",
+            ],
+            en_US: [
+                "§7A general term for minerals formed by crystallized silicon dioxide.",
+                "The most common transparent crystal shining underground.",
+            ],
+        },
     },
     {
         id: "bekkei:hotarustone",
         lore: {
-            "ja_JP": ["§7加熱するとバチバチとはじけて発光することが名前の由来", "暗闇の中で淡く幻想的な光を放つ"],
-            "en_US": ["§7Named for crackling and glowing brightly when heated.", "Emits a faint, mystical light in the darkness."]
-        }
+            ja_JP: [
+                "§7加熱するとバチバチとはじけて発光することが名前の由来",
+                "暗闇の中で淡く幻想的な光を放つ",
+            ],
+            en_US: [
+                "§7Named for crackling and glowing brightly when heated.",
+                "Emits a faint, mystical light in the darkness.",
+            ],
+        },
     },
     {
         id: "bekkei:ganetto",
         lore: {
-            "ja_JP": ["§7赤色のイメージが強い宝石だが、青色以外の全色が存在している", "深紅の輝きを秘めた実りの石"],
-            "en_US": ["§7Known for its deep red hue, yet it exists in every color except blue.", "A stone of fruition hiding a crimson brilliance."]
-        }
+            ja_JP: [
+                "§7赤色のイメージが強い宝石だが、青色以外の全色が存在している",
+                "深紅の輝きを秘めた実りの石",
+            ],
+            en_US: [
+                "§7Known for its deep red hue, yet it exists in every color except blue.",
+                "A stone of fruition hiding a crimson brilliance.",
+            ],
+        },
     },
     {
         id: "bekkei:topazu",
         lore: {
-            "ja_JP": ["§7昔はペリドットと勘違いされていた", "太陽の温もりを閉じ込めた黄金の宝石"],
-            "en_US": ["§7Often mistaken for peridot in ancient times.", "A golden gemstone trapping the warmth of the sun."]
-        }
+            ja_JP: [
+                "§7昔はペリドットと勘違いされていた",
+                "太陽の温もりを閉じ込めた黄金の宝石",
+            ],
+            en_US: [
+                "§7Often mistaken for peridot in ancient times.",
+                "A golden gemstone trapping the warmth of the sun.",
+            ],
+        },
     },
     {
         id: "bekkei:akuamarin",
         lore: {
-            "ja_JP": ["§7ヨーロッパの船乗りたちがお守りとして身に着けていた石", "穏やかな海を映し出したような澄んだ青"],
-            "en_US": ["§7Worn as a protective talisman by European sailors.", "A clear blue reflecting the calm, open sea."]
-        }
+            ja_JP: [
+                "§7ヨーロッパの船乗りたちがお守りとして身に着けていた石",
+                "穏やかな海を映し出したような澄んだ青",
+            ],
+            en_US: [
+                "§7Worn as a protective talisman by European sailors.",
+                "A clear blue reflecting the calm, open sea.",
+            ],
+        },
     },
     {
         id: "bekkei:superdiamond",
         lore: {
-            "ja_JP": ["§7マイクラに存在するダイヤとは性質が違うらしい", "通常のものより遥かに純度の高い特別な結晶"],
-            "en_US": ["§7Said to possess different properties from ordinary Minecraft diamonds.", "A special crystal of far higher purity."]
-        }
+            ja_JP: [
+                "§7マイクラに存在するダイヤとは性質が違うらしい",
+                "通常のものより遥かに純度の高い特別な結晶",
+            ],
+            en_US: [
+                "§7Said to possess different properties from ordinary Minecraft diamonds.",
+                "A special crystal of far higher purity.",
+            ],
+        },
     },
     {
         id: "bekkei:safaia",
         lore: {
-            "ja_JP": ["§7サファイアとルビーは色が違うだけらしい", "夜空の深淵を思わせる気高き蒼"],
-            "en_US": ["§7Sapphire and ruby are essentially the exact same mineral, differing only in color.", "A noble azure reminiscent of the deep night sky."]
-        }
+            ja_JP: [
+                "§7サファイアとルビーは色が違うだけらしい",
+                "夜空の深淵を思わせる気高き蒼",
+            ],
+            en_US: [
+                "§7Sapphire and ruby are essentially the exact same mineral, differing only in color.",
+                "A noble azure reminiscent of the deep night sky.",
+            ],
+        },
     },
     {
         id: "bekkei:rubi",
         lore: {
-            "ja_JP": ["§7ルビーとサファイアは色が違うだけらしい", "燃え盛る炎のように情熱的な真紅の輝き"],
-            "en_US": ["§7Ruby and sapphire are essentially the exact same mineral, differing only in color.", "A passionate crimson brilliance like a blazing flame."]
-        }
+            ja_JP: [
+                "§7ルビーとサファイアは色が違うだけらしい",
+                "燃え盛る炎のように情熱的な真紅の輝き",
+            ],
+            en_US: [
+                "§7Ruby and sapphire are essentially the exact same mineral, differing only in color.",
+                "A passionate crimson brilliance like a blazing flame.",
+            ],
+        },
     },
     {
         id: "bekkei:reddiamond",
         lore: {
-            "ja_JP": ["§d全カラーダイヤモンドの中で最も希少とされる「幻の宝石」", "目にした者すら稀な奇跡の結晶"],
-            "en_US": ["§dThe 'Phantom Gemstone', rarest of all colored diamonds.", "A miraculous crystal seldom seen by human eyes."]
-        }
+            ja_JP: [
+                "§d全カラーダイヤモンドの中で最も希少とされる「幻の宝石」",
+                "目にした者すら稀な奇跡の結晶",
+            ],
+            en_US: [
+                "§dThe 'Phantom Gemstone', rarest of all colored diamonds.",
+                "A miraculous crystal seldom seen by human eyes.",
+            ],
+        },
     },
     {
         id: "bekkei:tyotwu",
         lore: {
-            "ja_JP": ["§e本当に存在する世界に一つしかない宝石", "この世界でも極めて稀にしか姿を現さない"],
-            "en_US": ["§eA real-world gemstone of which only a single specimen exists.", "Appears only under the rarest circumstances in this world."]
-        }
+            ja_JP: [
+                "§e本当に存在する世界に一つしかない宝石",
+                "この世界でも極めて稀にしか姿を現さない",
+            ],
+            en_US: [
+                "§eA real-world gemstone of which only a single specimen exists.",
+                "Appears only under the rarest circumstances in this world.",
+            ],
+        },
     },
     {
         id: "bekkei:sagestone",
         lore: {
-            "ja_JP": ["§5人間に不老不死の永遠の生命を与える伝説の石", "§cこの石を発掘した場合は運営に連絡してください"],
-            "en_US": ["§5A legendary stone that grants eternal life and immortality.", "§cIf you excavate this stone, please contact the admins."]
-        }
-    }
+            ja_JP: [
+                "§5人間に不老不死の永遠の生命を与える伝説の石",
+                "§cこの石を発掘した場合は運営に連絡してください",
+            ],
+            en_US: [
+                "§5A legendary stone that grants eternal life and immortality.",
+                "§cIf you excavate this stone, please contact the admins.",
+            ],
+        },
+    },
 ];
 system.runInterval(() => {
     for (const player of world.getAllPlayers()) {
@@ -795,12 +1085,14 @@ system.runInterval(() => {
             const item = inv.getItem(i);
             if (!item)
                 continue;
-            const config = LORE_ITEMS.find(c => c.id === item.typeId);
+            const config = LORE_ITEMS.find((c) => c.id === item.typeId);
             if (!config)
                 continue;
             const targetLore = config.lore[lang];
             const currentLore = item.getLore();
-            if (!currentLore || currentLore.length === 0 || !currentLore.includes(targetLore[0])) {
+            if (!currentLore ||
+                currentLore.length === 0 ||
+                !currentLore.includes(targetLore[0])) {
                 item.setLore(targetLore);
                 inv.setItem(i, item);
             }
@@ -824,7 +1116,7 @@ world.afterEvents.entityHitEntity.subscribe((event) => {
     }
 });
 // ---  右クリック（長押し）でスマホ起動 ---
-server.world.afterEvents.itemUse.subscribe(ev => {
+server.world.afterEvents.itemUse.subscribe((ev) => {
     if (ev.itemStack.typeId === "bekkei:smartphone") {
         show_smartphone_menu(ev.source);
     }
@@ -854,7 +1146,7 @@ system.afterEvents.scriptEventReceive.subscribe((event) => {
         const targetId = itemKeys[0];
         const marketItem = items[targetId];
         const allPlayers = world.getAllPlayers();
-        const sellerPlayer = allPlayers.find(p => p.name === marketItem.seller);
+        const sellerPlayer = allPlayers.find((p) => p.name === marketItem.seller);
         if (sellerPlayer) {
             addMoney(sellerPlayer, marketItem.price);
             sellerPlayer.sendMessage(`§e[マイカラン通販] あなたの出品した「${marketItem.displayName}」が、§bダミー§eに購入されました！`);
@@ -904,7 +1196,7 @@ system.afterEvents.scriptEventReceive.subscribe((event) => {
             targetAmount: 3,
             rewardId: "minecraft:emerald",
             rewardText: "エメラルド",
-            rewardAmount: 5
+            rewardAmount: 5,
         };
         try {
             const pQuests = getPlayerQuests();
@@ -996,7 +1288,8 @@ world.afterEvents.entityHurt.subscribe((event) => {
         return;
     // おつかい
     // ※名前は名札（ネームタグ）などで変更した名前、またはスポーンエッグの名前です
-    if (victim.typeId === "bekkei:system_villager" && victim.nameTag === "おつかい掲示板") {
+    if (victim.typeId === "bekkei:system_villager" &&
+        victim.nameTag === "おつかい掲示板") {
         // マイクラBEの仕様上、ダメージ処理のTickとUIの描画が重なるとフォームが閉じてしまうバグがあるため、
         // system.run を使って次のTick（一瞬遅らせて）安全にメニューを開きます
         system.run(() => {
@@ -1012,7 +1305,8 @@ world.afterEvents.entityHurt.subscribe((event) => {
         });
     }
     // マイカラン
-    if (victim.typeId === "bekkei:system_villager" && victim.nameTag === "マイカラン") {
+    if (victim.typeId === "bekkei:system_villager" &&
+        victim.nameTag === "マイカラン") {
         // マイクラBEの仕様上、ダメージ処理のTickとUIの描画が重なるとフォームが閉じてしまうバグがあるため、
         // system.run を使って次のTick（一瞬遅らせて）安全にメニューを開きます
         system.run(() => {
@@ -1030,23 +1324,36 @@ world.afterEvents.entityHurt.subscribe((event) => {
 // ========================================================
 system.runInterval(() => {
     // 1. ファントムと村人(行商人)の自動キル
-    for (const entity of world.getDimension("overworld").getEntities({ type: "minecraft:phantom" })) {
+    for (const entity of world
+        .getDimension("overworld")
+        .getEntities({ type: "minecraft:phantom" })) {
         entity.kill();
     }
-    for (const entity of world.getDimension("overworld").getEntities({ type: "minecraft:villager" })) {
+    for (const entity of world
+        .getDimension("overworld")
+        .getEntities({ type: "minecraft:villager" })) {
         entity.kill();
     }
-    for (const entity of world.getDimension("overworld").getEntities({ type: "minecraft:wandering_trader" })) {
+    for (const entity of world
+        .getDimension("overworld")
+        .getEntities({ type: "minecraft:wandering_trader" })) {
         entity.kill();
     }
-    for (const entity of world.getDimension("overworld").getEntities({ type: "minecraft:trader_llama" })) {
+    for (const entity of world
+        .getDimension("overworld")
+        .getEntities({ type: "minecraft:trader_llama" })) {
         entity.kill();
     }
     // 3. プレイヤー全員を走査する処理（毎Tick系）
     for (const player of world.getAllPlayers()) {
         const loc = player.location;
         //  資源へのテレポート＆タグ付与判定（X=-5〜5, Y=201〜216, Z=-45〜-49, tag=!shigen）
-        if (loc.x >= -5 && loc.x <= 5 && loc.y >= 201 && loc.y <= 216 && loc.z >= -49 && loc.z <= -45) {
+        if (loc.x >= -5 &&
+            loc.x <= 5 &&
+            loc.y >= 201 &&
+            loc.y <= 216 &&
+            loc.z >= -49 &&
+            loc.z <= -45) {
             if (!player.hasTag("shigen")) {
                 player.runCommand("warp shigen");
                 player.addTag("shigen");
@@ -1161,7 +1468,7 @@ system.runInterval(() => {
         const hasBench1 = overworld.getEntities({
             type: "bekkei:bench",
             location: { x: 100037, y: 100, z: 100059 },
-            volume: { x: 1, y: 1, z: 1 }
+            volume: { x: 1, y: 1, z: 1 },
         }).length > 0;
         if (!hasBench1) {
             overworld.runCommand("summon bekkei:bench 100037 100 100059 0 0");
@@ -1170,7 +1477,7 @@ system.runInterval(() => {
         const hasBench2 = overworld.getEntities({
             type: "bekkei:bench",
             location: { x: 100041, y: 100, z: 100059 },
-            volume: { x: 1, y: 1, z: 1 }
+            volume: { x: 1, y: 1, z: 1 },
         }).length > 0;
         if (!hasBench2) {
             overworld.runCommand("summon bekkei:bench 100041 100 100059 0 0");
@@ -1205,7 +1512,7 @@ system.run(() => {
             registry.registerWorldDynamicProperties({
                 identifier: "quest:storage_data",
                 type: DynamicPropertyType.String,
-                maxLength: 2000
+                maxLength: 2000,
             });
         });
         console.warn("[おつかい初期化] 保管庫プロパティの登録に成功しました！");
@@ -1218,7 +1525,7 @@ system.run(() => {
 const activeWarps = new Map();
 const warpArgs = ["rtp", "shigen", "hub", "lobby", "casino"];
 const waitTime = 3;
-system.beforeEvents.startup.subscribe(ev => {
+system.beforeEvents.startup.subscribe((ev) => {
     ev.customCommandRegistry.registerEnum("bekkei:warparg", warpArgs);
     ev.customCommandRegistry.registerCommand({
         name: "bekkei:warp",
@@ -1228,20 +1535,29 @@ system.beforeEvents.startup.subscribe(ev => {
         mandatoryParameters: [
             {
                 name: "bekkei:warparg",
-                type: server.CustomCommandParamType.Enum
-            }
+                type: server.CustomCommandParamType.Enum,
+            },
         ],
-        optionalParameters: []
+        optionalParameters: [],
     }, (origin, arg1) => {
         const player = origin.sourceEntity;
         if (!player)
-            return { status: CustomCommandStatus.Failure, message: "プレイヤーのみ実行できます" };
+            return {
+                status: CustomCommandStatus.Failure,
+                message: "プレイヤーのみ実行できます",
+            };
         if (!warpArgs.includes(arg1)) {
-            return { status: CustomCommandStatus.Failure, message: "§cエラー: 正しい引数を指定してください。" };
+            return {
+                status: CustomCommandStatus.Failure,
+                message: "§cエラー: 正しい引数を指定してください。",
+            };
         }
         // 二重実行防止チェック
         if (activeWarps.has(player.id)) {
-            return { status: CustomCommandStatus.Failure, message: "§cエラー: すでにワープ待機中です。" };
+            return {
+                status: CustomCommandStatus.Failure,
+                message: "§cエラー: すでにワープ待機中です。",
+            };
         }
         // 引数に応じたテレポート処理を定義してカウントダウンを開始
         switch (arg1) {
@@ -1262,14 +1578,20 @@ system.beforeEvents.startup.subscribe(ev => {
                 });
                 break;
                 /*case "casino":
-                    startWarpCountdown(player, waitTime, () => {
-                        player.runCommand(`execute in overworld run tp @s -179.45 65.00 280.40 0 0`)
-                    });
-                        */ break;
+                          startWarpCountdown(player, waitTime, () => {
+                              player.runCommand(`execute in overworld run tp @s -179.45 65.00 280.40 0 0`)
+                          });
+                              */ break;
             default:
-                return { status: CustomCommandStatus.Failure, message: "§cエラー: 正しい引数を指定してください。" };
+                return {
+                    status: CustomCommandStatus.Failure,
+                    message: "§cエラー: 正しい引数を指定してください。",
+                };
         }
-        return { status: CustomCommandStatus.Success, message: "§aワープのカウントダウンを開始します..." };
+        return {
+            status: CustomCommandStatus.Success,
+            message: "§aワープのカウントダウンを開始します...",
+        };
     });
     ev.customCommandRegistry.registerCommand({
         name: "bekkei:shigen",
@@ -1277,20 +1599,29 @@ system.beforeEvents.startup.subscribe(ev => {
         permissionLevel: CommandPermissionLevel.Any,
         cheatsRequired: false,
         mandatoryParameters: [],
-        optionalParameters: []
+        optionalParameters: [],
     }, (origin) => {
         const player = origin.sourceEntity;
         if (!player)
-            return { status: CustomCommandStatus.Failure, message: "プレイヤーのみ実行できます" };
+            return {
+                status: CustomCommandStatus.Failure,
+                message: "プレイヤーのみ実行できます",
+            };
         if (activeWarps.has(player.id)) {
-            return { status: CustomCommandStatus.Failure, message: "§cエラー: すでにワープ待機中です。" };
+            return {
+                status: CustomCommandStatus.Failure,
+                message: "§cエラー: すでにワープ待機中です。",
+            };
         }
         startWarpCountdown(player, waitTime, () => {
             player.addTag("shigen");
             player.removeTag("hub");
             teleportRandomly(player);
         });
-        return { status: CustomCommandStatus.Success, message: "§a資源へのワープカウントダウンを開始します..." };
+        return {
+            status: CustomCommandStatus.Success,
+            message: "§a資源へのワープカウントダウンを開始します...",
+        };
     });
     ev.customCommandRegistry.registerCommand({
         name: "bekkei:hub",
@@ -1298,45 +1629,54 @@ system.beforeEvents.startup.subscribe(ev => {
         permissionLevel: CommandPermissionLevel.Any,
         cheatsRequired: false,
         mandatoryParameters: [],
-        optionalParameters: []
+        optionalParameters: [],
     }, (origin) => {
         const player = origin.sourceEntity;
         if (!player)
-            return { status: CustomCommandStatus.Failure, message: "プレイヤーのみ実行できます" };
+            return {
+                status: CustomCommandStatus.Failure,
+                message: "プレイヤーのみ実行できます",
+            };
         if (activeWarps.has(player.id)) {
-            return { status: CustomCommandStatus.Failure, message: "§cエラー: すでにワープ待機中です。" };
+            return {
+                status: CustomCommandStatus.Failure,
+                message: "§cエラー: すでにワープ待機中です。",
+            };
         }
         startWarpCountdown(player, waitTime, () => {
             player.addTag("hub");
             player.removeTag("shigen");
             player.runCommand(`execute in overworld run tp @s 0 63 0`);
         });
-        return { status: CustomCommandStatus.Success, message: "§aハブへのワープカウントダウンを開始します..." };
+        return {
+            status: CustomCommandStatus.Success,
+            message: "§aハブへのワープカウントダウンを開始します...",
+        };
     });
     /*ev.customCommandRegistry.registerCommand(
-        {
-            name: "bekkei:casino",
-            description: "カジノにテレポートします（ショートカット）",
-            permissionLevel: CommandPermissionLevel.Any,
-            cheatsRequired: false,
-            mandatoryParameters: [],
-            optionalParameters: []
-        },
-        (origin) => {
-            const player = origin.sourceEntity;
-            if (!player) return { status: CustomCommandStatus.Failure, message: "プレイヤーのみ実行できます" };
-
-            if (activeWarps.has(player.id)) {
-                return { status: CustomCommandStatus.Failure, message: "§cエラー: すでにワープ待機中です。" };
-            }
-
-            startWarpCountdown(player, waitTime, () => {
-                player.runCommand(`execute in overworld run tp @s -179.45 65.00 280.40 0 0`)
-            });
-
-            return { status: CustomCommandStatus.Success, message: "§カジノへのワープカウントダウンを開始します..." };
-        }
-    )*/
+          {
+              name: "bekkei:casino",
+              description: "カジノにテレポートします（ショートカット）",
+              permissionLevel: CommandPermissionLevel.Any,
+              cheatsRequired: false,
+              mandatoryParameters: [],
+              optionalParameters: []
+          },
+          (origin) => {
+              const player = origin.sourceEntity;
+              if (!player) return { status: CustomCommandStatus.Failure, message: "プレイヤーのみ実行できます" };
+  
+              if (activeWarps.has(player.id)) {
+                  return { status: CustomCommandStatus.Failure, message: "§cエラー: すでにワープ待機中です。" };
+              }
+  
+              startWarpCountdown(player, waitTime, () => {
+                  player.runCommand(`execute in overworld run tp @s -179.45 65.00 280.40 0 0`)
+              });
+  
+              return { status: CustomCommandStatus.Success, message: "§カジノへのワープカウントダウンを開始します..." };
+          }
+      )*/
 });
 /**
  * カメラ演出を終了（解除）する関数
@@ -1372,7 +1712,7 @@ system.runInterval(() => {
     }
 }, 1); // 1ティックごとに超高速で実行して発光を維持
 // カスタムコマンド登録 (bank)
-server.system.beforeEvents.startup.subscribe(ev => {
+server.system.beforeEvents.startup.subscribe((ev) => {
     ev.customCommandRegistry.registerCommand({
         name: "bekkei:view",
         description: "現在地から150ブロック上の高さから見渡す - §b構文/view キャンセル方法 しゃがむ",
@@ -1380,6 +1720,7 @@ server.system.beforeEvents.startup.subscribe(ev => {
         mandatoryParameters: [],
         optionalParameters: [],
     }, (origin, args) => {
+        // 修正ポイント2: 第2引数「args」を追加（仕様上必須）
         const player = origin.sourceEntity;
         // beforeEvents内ではカメラを動かせないため、system.runでタイミングをずらして実行
         system.run(() => {
@@ -1426,7 +1767,7 @@ world.afterEvents.entityHitEntity.subscribe((event) => {
     // 対象の位置を中心に周囲のエンティティ取得
     const nearbyEntities = attacker.dimension.getEntities({
         location: target.location,
-        maxDistance: radius
+        maxDistance: radius,
     });
     // 取得したエンティティを1体ずつ処理
     for (const entity of nearbyEntities) {
@@ -1462,7 +1803,7 @@ system.afterEvents.scriptEventReceive.subscribe((event) => {
     if (!targetName)
         return;
     const allPlayers = world.getAllPlayers();
-    const targetPlayer = allPlayers.find(p => p.name === targetName);
+    const targetPlayer = allPlayers.find((p) => p.name === targetName);
     if (!targetPlayer || spectator.id === targetPlayer.id)
         return;
     // 角度の初期化（正面 0度）
@@ -1501,7 +1842,7 @@ system.runInterval(() => {
             continue;
         }
         const targetId = spectateMap.get(spectator.id);
-        const target = world.getAllPlayers().find(p => p.id === targetId);
+        const target = world.getAllPlayers().find((p) => p.id === targetId);
         if (!target) {
             endSpectate(spectator);
             continue;
@@ -1578,9 +1919,18 @@ function tRotX_Fix(x) {
     return x;
 }
 // --- カスタムコマンド登録処理 ---
-server.system.beforeEvents.startup.subscribe(ev => {
+server.system.beforeEvents.startup.subscribe((ev) => {
     const intParamType = server.CustomCommandParamType.Int || server.CustomCommandParamType.Integer;
-    ev.customCommandRegistry.registerEnum("bekkei:homeselect", ["set", "warp", "menu", "1", "2", "3", "4", "5"]);
+    ev.customCommandRegistry.registerEnum("bekkei:homeselect", [
+        "set",
+        "warp",
+        "menu",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+    ]);
     ev.customCommandRegistry.registerCommand({
         name: "bekkei:home",
         description: "ホームコマンド - §b構文/bekkei:home <1-5|menu>§r または §b/bekkei:home set <1-5>",
@@ -1588,14 +1938,14 @@ server.system.beforeEvents.startup.subscribe(ev => {
         mandatoryParameters: [
             {
                 name: "bekkei:homeselect",
-                type: server.CustomCommandParamType.Enum
-            }
+                type: server.CustomCommandParamType.Enum,
+            },
         ],
         optionalParameters: [
             {
                 name: "bekkei:homenumber",
-                type: intParamType
-            }
+                type: intParamType,
+            },
         ],
     }, (origin, arg1, arg2) => {
         const player = origin.sourceEntity;
@@ -1609,7 +1959,11 @@ server.system.beforeEvents.startup.subscribe(ev => {
             });
             return;
         }
-        if (cmdMode === "1" || cmdMode === "2" || cmdMode === "3" || cmdMode === "4" || cmdMode === "5") {
+        if (cmdMode === "1" ||
+            cmdMode === "2" ||
+            cmdMode === "3" ||
+            cmdMode === "4" ||
+            cmdMode === "5") {
             cmdSlot = parseInt(cmdMode);
             cmdMode = "warp";
         }
@@ -1622,7 +1976,7 @@ server.system.beforeEvents.startup.subscribe(ev => {
         }
         // コマンド直打ちの際のロック（枠の購入状態）チェック
         const lockKey = `home_lock_${cmdSlot}`;
-        const isUnlocked = (cmdSlot <= 3) || (player.getDynamicProperty(lockKey) === true);
+        const isUnlocked = cmdSlot <= 3 || player.getDynamicProperty(lockKey) === true;
         if (!isUnlocked) {
             player.sendMessage(`§c[Home] スロット ${cmdSlot} はロックされています。メニュー画面（/bekkei:home menu）から枠を購入して解放してください。`);
             return;
@@ -1637,7 +1991,7 @@ server.system.beforeEvents.startup.subscribe(ev => {
                     x: Math.floor(location.x),
                     y: Math.floor(location.y),
                     z: Math.floor(location.z),
-                    dim: dimension
+                    dim: dimension,
                 };
                 player.setDynamicProperty(propertyKey, JSON.stringify(homeData));
                 player.sendMessage(`§a[Home] 現在の座標をホーム [${cmdSlot}] に設定しました！`);
@@ -1767,9 +2121,10 @@ function openAdminFriendSelectMenu(adminPlayer, targetPlayerName) {
     const chatTargets = [targetPlayerName];
     const dropdownItems = [{ label: " Keepメモ（自分専用）", value: 0 }];
     // 1. 今オンラインのプレイヤー（自分以外）を全員取得
-    const onlinePlayers = world.getAllPlayers()
-        .filter(p => p.name !== targetPlayerName)
-        .map(p => p.name);
+    const onlinePlayers = world
+        .getAllPlayers()
+        .filter((p) => p.name !== targetPlayerName)
+        .map((p) => p.name);
     // 2. 対象プレイヤーが過去に登録した友だちのリストを読み込み
     const targetFriends = loadFriends(targetPlayerName);
     const distinctNames = Array.from(new Set([...onlinePlayers, ...targetFriends])).sort();
@@ -1787,7 +2142,7 @@ function openAdminFriendSelectMenu(adminPlayer, targetPlayerName) {
     form.label(`§e※これは「${targetPlayerName}」のアカウント画面をのぞき見しています。`);
     form.label("§7トーク履歴を見たい相手を選んで「のぞき見する」を押してください。");
     const dropdownObservable = new ObservableNumber(0, { clientWritable: true });
-    form.dropdown("チャット相手を選択", dropdownObservable, dropdownItems.map(item => ({ label: item.label, value: item.value })));
+    form.dropdown("チャット相手を選択", dropdownObservable, dropdownItems.map((item) => ({ label: item.label, value: item.value })));
     // 1. 【のぞき見する】ボタン
     form.button(" トーク履歴をのぞき見する", () => {
         const selectedValue = Number(dropdownObservable.getData());
@@ -1833,14 +2188,18 @@ function saveMessage(sender, receiver, text) {
     for (const session of activeChatSessions.values()) {
         const isSenderScreen = session.player.name === sender && session.target === receiver;
         const isReceiverScreen = session.player.name === receiver && session.target === sender;
-        const isKeepMemo = sender === receiver && session.player.name === sender && session.target === sender;
+        const isKeepMemo = sender === receiver &&
+            session.player.name === sender &&
+            session.target === sender;
         if (!isSenderScreen && !isReceiverScreen && !isKeepMemo)
             continue;
         updateChatScreenValues(session.player.name, session.target, session.lineObservables);
     }
     if (sender === receiver)
         return;
-    const targetPlayer = world.getAllPlayers().find((player) => player.name === receiver);
+    const targetPlayer = world
+        .getAllPlayers()
+        .find((player) => player.name === receiver);
     if (!targetPlayer)
         return;
     targetPlayer.sendMessage(`§e[LINE] §f${sender}さんから新着メッセージがあります！`);
@@ -1856,9 +2215,10 @@ function openFriendSelectMenu(player) {
     const chatTargets = [player.name];
     const dropdownItems = [{ label: " Keepメモ（自分専用）", value: 0 }];
     // 1. 今ワールドにいるオンラインのプレイヤー（自分以外）を全員取得
-    const onlinePlayers = world.getAllPlayers()
-        .filter(p => p.name !== player.name)
-        .map(p => p.name);
+    const onlinePlayers = world
+        .getAllPlayers()
+        .filter((p) => p.name !== player.name)
+        .map((p) => p.name);
     // 2. 自分が過去に登録した友だちのリストを読み込み
     const myFriends = loadFriends(player.name);
     const distinctNames = Array.from(new Set([...onlinePlayers, ...myFriends])).sort();
@@ -1875,7 +2235,7 @@ function openFriendSelectMenu(player) {
     }
     form.label("§7トークする相手を選ぶか、友だちの管理を行ってください。");
     const dropdownObservable = new ObservableNumber(0, { clientWritable: true });
-    form.dropdown("チャットしたい相手", dropdownObservable, dropdownItems.map(item => ({ label: item.label, value: item.value })));
+    form.dropdown("チャットしたい相手", dropdownObservable, dropdownItems.map((item) => ({ label: item.label, value: item.value })));
     // 1. 【トークルームを開く】ボタン
     form.button(" トークルームを開く", () => {
         const selectedValue = Number(dropdownObservable.getData());
@@ -1952,7 +2312,7 @@ function openAdminLineChat(adminPlayer, targetName, friendName) {
         `line_chat:${sortedArray}:${sortedArray}`,
         `line_chat:${sortedArray.join(":")}:${sortedArray.join(":")}`,
         `line_chat:${sortedArray.join(":")}`,
-        `line_chat:${sortedArray}`
+        `line_chat:${sortedArray}`,
     ];
     let historyData = [];
     for (const exactKey of Array.from(new Set(keysToCheck))) {
@@ -2012,7 +2372,8 @@ function openAdminLineChat(adminPlayer, targetName, friendName) {
 //  一般プレイヤー用：友だち追加・承認画面
 function openAddFriendMenu(player) {
     const form = new CustomForm(player, " 友だち追加・承認");
-    const onlinePlayers = world.getAllPlayers()
+    const onlinePlayers = world
+        .getAllPlayers()
         .filter((target) => target.name !== player.name)
         .sort((a, b) => a.name.localeCompare(b.name));
     if (onlinePlayers.length === 0) {
@@ -2048,7 +2409,7 @@ function openAddFriendMenu(player) {
         }
         dropdownItems.push({
             label: ` ${target.name} ${statusLabel}`,
-            name: target.name
+            name: target.name,
         });
     }
     form.label("§7プレイヤーを選択して、友だち申請（または承認）を行えます。");
@@ -2062,7 +2423,9 @@ function openAddFriendMenu(player) {
         addFriendRequest(player.name, targetName);
         if (isFriend(player.name, targetName)) {
             player.sendMessage(`§a[LINE] ${targetName}さんと相互友だちになりました！トークが可能です。`);
-            const targetPlayer = world.getAllPlayers().find(p => p.name === targetName);
+            const targetPlayer = world
+                .getAllPlayers()
+                .find((p) => p.name === targetName);
             if (targetPlayer) {
                 targetPlayer.sendMessage(`§a[LINE] ${player.name}さんと相互友だちになりました！`);
             }
@@ -2089,9 +2452,13 @@ function openAddFriendMenu(player) {
 function openLineChat(player, targetPlayerName) {
     activeChatSessions.delete(player.name);
     const isKeepMemo = player.name === targetPlayerName;
-    const titleText = isKeepMemo ? " Keepメモ" : ` ${targetPlayerName} とのトーク`;
+    const titleText = isKeepMemo
+        ? " Keepメモ"
+        : ` ${targetPlayerName} とのトーク`;
     const form = new CustomForm(player, titleText);
-    form.label(isKeepMemo ? "§7自分専用のメモです。" : `§7${targetPlayerName}とのトーク履歴です。（オフラインでも届きます）`);
+    form.label(isKeepMemo
+        ? "§7自分専用のメモです。"
+        : `§7${targetPlayerName}とのトーク履歴です。（オフラインでも届きます）`);
     form.label("§8画面を上下にスクロールできます。");
     const lineObservables = [];
     for (let i = 0; i < MAX_LINES; i++) {
@@ -2101,7 +2468,9 @@ function openLineChat(player, targetPlayerName) {
     }
     updateChatScreenValues(player.name, targetPlayerName, lineObservables);
     const inputObservable = new ObservableString("", { clientWritable: true });
-    form.textField("メッセージ", inputObservable, { placeholder: "メッセージを入力..." });
+    form.textField("メッセージ", inputObservable, {
+        placeholder: "メッセージを入力...",
+    });
     form.button(" 送信", () => {
         const text = String(inputObservable.getData() ?? "").trim();
         if (!text) {
@@ -2196,7 +2565,9 @@ world.afterEvents.itemUse.subscribe((event) => {
     }
     // ロックオン開始時のアニメーション
     try {
-        player.playAnimation("animation.player.attack.rotations", { blendOutTime: 0.2 });
+        player.playAnimation("animation.player.attack.rotations", {
+            blendOutTime: 0.2,
+        });
     }
     catch (e) { }
     let tickCount = 0;
@@ -2228,7 +2599,7 @@ world.afterEvents.itemUse.subscribe((event) => {
             const particleLoc = {
                 x: pLoc.x + viewDir.x * 1.5,
                 y: pLoc.y + 1.2 + viewDir.y * 1.5,
-                z: pLoc.z + viewDir.z * 1.5
+                z: pLoc.z + viewDir.z * 1.5,
             };
             player.dimension.spawnParticle("minecraft:sonic_boom", particleLoc);
         }
@@ -2237,13 +2608,20 @@ world.afterEvents.itemUse.subscribe((event) => {
         if (tickCount < 20) {
             // 4tickに1回、タメ中の怪しい音を鳴らす
             if (tickCount % 4 === 0) {
-                player.dimension.playSound("warden.ambient", player.location, { volume: 0.5, pitch: 1.5 });
+                player.dimension.playSound("warden.ambient", player.location, {
+                    volume: 0.5,
+                    pitch: 1.5,
+                });
             }
             return;
         }
         // --- 1秒（20 ticks）経過した瞬間にここから下が実行されて終了 ---
         system.clearRun(runId);
-        const startLoc = { x: player.location.x, y: player.location.y, z: player.location.z }; // 移動前の位置を記録
+        const startLoc = {
+            x: player.location.x,
+            y: player.location.y,
+            z: player.location.z,
+        }; // 移動前の位置を記録
         const tLoc = target.location;
         const finalRotation = calculateRotation(player, tLoc);
         // 1. ターゲットの目の前へ瞬間移動
@@ -2260,7 +2638,10 @@ world.afterEvents.itemUse.subscribe((event) => {
         catch (e) { }
         // 3. 着地瞬間の大音響ソニックブーム演出と即死処理
         try {
-            player.dimension.playSound("warden.sonic_boom", tLoc, { volume: 1.0, pitch: 1.0 });
+            player.dimension.playSound("warden.sonic_boom", tLoc, {
+                volume: 1.0,
+                pitch: 1.0,
+            });
             target.kill();
             player.dimension.spawnParticle("minecraft:large_explosion", tLoc);
             player.sendMessage("§aターゲットを仕留めました！");
@@ -2273,7 +2654,7 @@ world.afterEvents.itemUse.subscribe((event) => {
  */
 function spawnLineParticles(dimension, particleId, start, end, interval = 1.5) {
     const dx = end.x - start.x;
-    const dy = (end.y + 1) - (start.y + 1); // 目線の高さに補正
+    const dy = end.y + 1 - (start.y + 1); // 目線の高さに補正
     const dz = end.z - start.z;
     const distance = Math.hypot(dx, dy, dz);
     if (distance === 0)
@@ -2288,7 +2669,11 @@ function spawnLineParticles(dimension, particleId, start, end, interval = 1.5) {
     let currentY = start.y + 1; // 地面ではなく少し浮かせた位置
     let currentZ = start.z;
     while (currentDist < distance) {
-        dimension.spawnParticle(particleId, { x: currentX, y: currentY, z: currentZ });
+        dimension.spawnParticle(particleId, {
+            x: currentX,
+            y: currentY,
+            z: currentZ,
+        });
         currentX += stepX;
         currentY += stepY;
         currentZ += stepZ;
@@ -2301,7 +2686,7 @@ function spawnLineParticles(dimension, particleId, start, end, interval = 1.5) {
 function getClosestMob(player, radius) {
     const entities = player.dimension.getEntities({
         location: player.location,
-        maxDistance: radius
+        maxDistance: radius,
     });
     let closestEntity = null;
     let minDistance = radius + 1;
@@ -2327,12 +2712,20 @@ function getClosestMob(player, radius) {
  * プレイヤーとMobの間に障害物（ブロック）があるか判定する関数
  */
 function hasObstacle(player, target) {
-    const startLoc = { x: player.location.x, y: player.location.y + 1.5, z: player.location.z };
-    const targetLoc = { x: target.location.x, y: target.location.y + 1, z: target.location.z };
+    const startLoc = {
+        x: player.location.x,
+        y: player.location.y + 1.5,
+        z: player.location.z,
+    };
+    const targetLoc = {
+        x: target.location.x,
+        y: target.location.y + 1,
+        z: target.location.z,
+    };
     const dir = {
         x: targetLoc.x - startLoc.x,
         y: targetLoc.y - startLoc.y,
-        z: targetLoc.z - startLoc.z
+        z: targetLoc.z - startLoc.z,
     };
     const distance = Math.hypot(dir.x, dir.y, dir.z);
     if (distance < 1.5)
@@ -2340,7 +2733,9 @@ function hasObstacle(player, target) {
     dir.x /= distance;
     dir.y /= distance;
     dir.z /= distance;
-    const raycastResult = player.dimension.getBlockFromRay(startLoc, dir, { maxDistance: distance });
+    const raycastResult = player.dimension.getBlockFromRay(startLoc, dir, {
+        maxDistance: distance,
+    });
     if (raycastResult && raycastResult.block) {
         if (!raycastResult.block.isAir && !raycastResult.block.isLiquid) {
             return true;
@@ -2403,7 +2798,7 @@ world.afterEvents.playerSwingStart.subscribe((event) => {
  */
 function executeDashSlash(player) {
     // プレイヤーの見ている方向を取得
-    const viewVector = (typeof player.getViewDirection === "function")
+    const viewVector = typeof player.getViewDirection === "function"
         ? player.getViewDirection()
         : player.viewDirection;
     if (!viewVector)
@@ -2417,19 +2812,25 @@ function executeDashSlash(player) {
             savedVelocity = {
                 x: currentVelocity.x,
                 y: currentVelocity.y,
-                z: currentVelocity.z
+                z: currentVelocity.z,
             };
         }
     }
     catch (e) {
         // getVelocityがサポートされていない古いバージョンの場合の安全策
-        savedVelocity = { x: viewVector.x * 1.5, y: viewVector.y * 1.5, z: viewVector.z * 1.5 };
+        savedVelocity = {
+            x: viewVector.x * 1.5,
+            y: viewVector.y * 1.5,
+            z: viewVector.z * 1.5,
+        };
     }
     // テキスト表示
     player.onScreenDisplay.setActionBar("§b§l【死の暴嵐・刹那の刃】");
     // アニメーションの再生
     try {
-        player.playAnimation(PLAY_ANIMATION, { stopExpression: "query.any_animation_finished" });
+        player.playAnimation(PLAY_ANIMATION, {
+            stopExpression: "query.any_animation_finished",
+        });
     }
     catch (e) { }
     // 1フレームあたりの移動量を計算
@@ -2452,8 +2853,14 @@ function executeDashSlash(player) {
         let nextZ = currentPos.z + moveZ;
         // 【床埋まり対策】
         try {
-            const checkBlock = player.dimension.getBlock({ x: nextX, y: Math.floor(nextY), z: nextZ });
-            if (checkBlock && !checkBlock.isAir && checkBlock.typeId !== "minecraft:water") {
+            const checkBlock = player.dimension.getBlock({
+                x: nextX,
+                y: Math.floor(nextY),
+                z: nextZ,
+            });
+            if (checkBlock &&
+                !checkBlock.isAir &&
+                checkBlock.typeId !== "minecraft:water") {
                 nextY = Math.floor(nextY) + 1.1;
             }
         }
@@ -2464,27 +2871,43 @@ function executeDashSlash(player) {
         }
         catch (e) {
             try {
-                player.teleport({ x: currentPos.x, y: currentPos.y + 0.5, z: currentPos.z });
+                player.teleport({
+                    x: currentPos.x,
+                    y: currentPos.y + 0.5,
+                    z: currentPos.z,
+                });
             }
             catch (err) { }
         }
         // 演出用パーティクル
         const pos = player.location;
-        player.dimension.spawnParticle("minecraft:critical_hit_particle", { x: pos.x, y: pos.y + 1, z: pos.z });
-        player.dimension.spawnParticle("minecraft:knockback_roar_particle", { x: pos.x, y: pos.y + 0.5, z: pos.z });
-        player.dimension.spawnParticle("minecraft:sculk_soul_particle", { x: pos.x, y: pos.y + 1, z: pos.z });
+        player.dimension.spawnParticle("minecraft:critical_hit_particle", {
+            x: pos.x,
+            y: pos.y + 1,
+            z: pos.z,
+        });
+        player.dimension.spawnParticle("minecraft:knockback_roar_particle", {
+            x: pos.x,
+            y: pos.y + 0.5,
+            z: pos.z,
+        });
+        player.dimension.spawnParticle("minecraft:sculk_soul_particle", {
+            x: pos.x,
+            y: pos.y + 1,
+            z: pos.z,
+        });
         // 進路上の生命を切り刻む（範囲攻撃判定）
         const targets = player.dimension.getEntities({
             location: player.location,
             maxDistance: DAMAGE_RADIUS,
-            excludeTypes: ["minecraft:player", "minecraft:item"]
+            excludeTypes: ["minecraft:player", "minecraft:item"],
         });
         for (const target of targets) {
             if (target && target.getComponent("health")?.currentValue > 0) {
                 try {
                     target.applyDamage(DAMAGE_AMOUNT, {
                         damagingEntity: player,
-                        cause: "entityAttack"
+                        cause: "entityAttack",
                     });
                     player.dimension.spawnParticle("minecraft:large_explosion", target.location);
                 }
@@ -2503,7 +2926,7 @@ function executeDashSlash(player) {
                 player.setVelocity({
                     x: savedVelocity.x,
                     y: savedVelocity.y + 0.1, // 落下防止にほんの少しだけ上方向の補正
-                    z: savedVelocity.z
+                    z: savedVelocity.z,
                 });
             }
             catch (e) { }
@@ -2607,12 +3030,18 @@ system.runInterval(() => {
         if (player.dimension.id !== "minecraft:overworld")
             continue;
         const pos = player.location;
-        const isInsideArea1 = pos.x >= AREA1_MIN.x && pos.x <= AREA1_MAX.x &&
-            pos.y >= AREA1_MIN.y && pos.y <= AREA1_MAX.y &&
-            pos.z >= AREA1_MIN.z && pos.z <= AREA1_MAX.z;
-        const isInsideArea2 = pos.x >= AREA2_MIN.x && pos.x <= AREA2_MAX.x &&
-            pos.y >= AREA2_MIN.y && pos.y <= AREA2_MAX.y &&
-            pos.z >= AREA2_MIN.z && pos.z <= AREA2_MAX.z;
+        const isInsideArea1 = pos.x >= AREA1_MIN.x &&
+            pos.x <= AREA1_MAX.x &&
+            pos.y >= AREA1_MIN.y &&
+            pos.y <= AREA1_MAX.y &&
+            pos.z >= AREA1_MIN.z &&
+            pos.z <= AREA1_MAX.z;
+        const isInsideArea2 = pos.x >= AREA2_MIN.x &&
+            pos.x <= AREA2_MAX.x &&
+            pos.y >= AREA2_MIN.y &&
+            pos.y <= AREA2_MAX.y &&
+            pos.z >= AREA2_MIN.z &&
+            pos.z <= AREA2_MAX.z;
         let currentArea = null;
         if (isInsideArea1)
             currentArea = "area1";
@@ -2643,7 +3072,7 @@ system.runInterval(() => {
     for (const [playerId, savedArea] of playerAreaTracker.entries()) {
         if (!currentTrackingIds.includes(playerId)) {
             playerAreaTracker.delete(playerId);
-            const player = world.getAllPlayers().find(p => p.id === playerId);
+            const player = world.getAllPlayers().find((p) => p.id === playerId);
             if (player && player.isValid) {
                 if (player.hasTag("warparea")) {
                     player.removeTag("warparea");
@@ -2704,7 +3133,7 @@ world.afterEvents.itemStartUse.subscribe((event) => {
     const intervalId = system.runInterval(() => {
         player.addEffect("slowness", 10, {
             amplifier: 2,
-            showParticles: false
+            showParticles: false,
         });
         const viewVector = player.getViewDirection();
         const headLocation = player.getHeadLocation();
@@ -2715,7 +3144,7 @@ world.afterEvents.itemStartUse.subscribe((event) => {
             const particleLocation = {
                 x: headLocation.x + viewVector.x * distance,
                 y: headLocation.y + viewVector.y * distance,
-                z: headLocation.z + viewVector.z * distance
+                z: headLocation.z + viewVector.z * distance,
             };
             player.dimension.spawnParticle(LEAF_PARTICLE, particleLocation);
         }
@@ -2726,7 +3155,7 @@ world.afterEvents.itemStartUse.subscribe((event) => {
             location: headLocation,
             maxDistance: RIGHT_CLICK_RANGE,
             excludeTypes: ["minecraft:player"],
-            families: ["mob"]
+            families: ["mob"],
         });
         // ------------------------------------------
         // 視線上にいるMobだけを攻撃
@@ -2737,7 +3166,7 @@ world.afterEvents.itemStartUse.subscribe((event) => {
             const toEntity = {
                 x: entity.location.x - headLocation.x,
                 y: entity.location.y - headLocation.y,
-                z: entity.location.z - headLocation.z
+                z: entity.location.z - headLocation.z,
             };
             const forwardDistance = toEntity.x * viewVector.x +
                 toEntity.y * viewVector.y +
@@ -2746,10 +3175,10 @@ world.afterEvents.itemStartUse.subscribe((event) => {
                 forwardDistance > RIGHT_CLICK_RANGE) {
                 continue;
             }
-            const distanceFromRaySquared = (toEntity.x * toEntity.x +
+            const distanceFromRaySquared = toEntity.x * toEntity.x +
                 toEntity.y * toEntity.y +
-                toEntity.z * toEntity.z) -
-                (forwardDistance * forwardDistance);
+                toEntity.z * toEntity.z -
+                forwardDistance * forwardDistance;
             if (distanceFromRaySquared >= RIGHT_CLICK_RADIUS ** 2) {
                 continue;
             }
@@ -2758,7 +3187,7 @@ world.afterEvents.itemStartUse.subscribe((event) => {
                 continue;
             entity.applyDamage(RIGHT_CLICK_DAMAGE, {
                 cause: EntityDamageCause.entityAttack,
-                damager: player
+                damager: player,
             });
         }
     }, RIGHT_CLICK_INTERVAL);
@@ -2793,14 +3222,13 @@ world.afterEvents.entityHitEntity.subscribe((event) => {
     const now = Date.now();
     const comboData = comboTracker.get(player.id) ?? {
         count: 0,
-        lastHitTime: 0
+        lastHitTime: 0,
     };
     if (now - comboData.lastHitTime > COMBO_RESET_TIME) {
         comboData.count = 0;
     }
     // 1 → 2 → 3 → 1 → ...
-    comboData.count =
-        (comboData.count % COMBO_DAMAGE.length) + 1;
+    comboData.count = (comboData.count % COMBO_DAMAGE.length) + 1;
     comboData.lastHitTime = now;
     comboTracker.set(player.id, comboData);
     // ------------------------------------------
@@ -2835,11 +3263,11 @@ function getFormattedTime() {
     const jstOffset = 9 * 60 * 60 * 1000;
     const jstDate = new Date(d.getTime() + jstOffset);
     const year = jstDate.getUTCFullYear();
-    const month = String(jstDate.getUTCMonth() + 1).padStart(2, '0');
-    const date = String(jstDate.getUTCDate()).padStart(2, '0');
-    const hours = String(jstDate.getUTCHours()).padStart(2, '0');
-    const minutes = String(jstDate.getUTCMinutes()).padStart(2, '0');
-    const seconds = String(jstDate.getUTCSeconds()).padStart(2, '0');
+    const month = String(jstDate.getUTCMonth() + 1).padStart(2, "0");
+    const date = String(jstDate.getUTCDate()).padStart(2, "0");
+    const hours = String(jstDate.getUTCHours()).padStart(2, "0");
+    const minutes = String(jstDate.getUTCMinutes()).padStart(2, "0");
+    const seconds = String(jstDate.getUTCSeconds()).padStart(2, "0");
     return `${year}-${month}-${date} ${hours}:${minutes}:${seconds}`;
 }
 // ログをメモリに保存する統合関数（★console.warnを完全撤去したため、一般客の画面には絶対に流れません！）
@@ -2851,7 +3279,10 @@ function saveToMemoryLog(logType, targetName, rawMessage) {
         const timeStr = getFormattedTime();
         // ログ画面自体の再回収を防ぐディフェンスライン
         const cleanMsgForCheck = rawMessage.replace(/§./g, "");
-        if (cleanMsgForCheck.includes("過去の監視ログ") || cleanMsgForConsole.includes("[CHAT]") || cleanMsgForConsole.includes("[SYSTEM]") || cleanMsgForConsole.includes("[TELL]")) {
+        if (cleanMsgForCheck.includes("過去の監視ログ") ||
+            cleanMsgForConsole.includes("[CHAT]") ||
+            cleanMsgForConsole.includes("[SYSTEM]") ||
+            cleanMsgForConsole.includes("[TELL]")) {
             if (logType === "SYSTEM" && targetName.startsWith("To: "))
                 return;
         }
@@ -2910,7 +3341,9 @@ world.afterEvents.chatSend.subscribe((eventData) => {
             sender.sendMessage("§e==== 📜 カジノコマンド一覧 ====\n§f・/scriptevent watch:log\n§e===========================");
             return;
         }
-        if (message.startsWith("/tell ") || message.startsWith("/w ") || message.startsWith("/msg ")) {
+        if (message.startsWith("/tell ") ||
+            message.startsWith("/w ") ||
+            message.startsWith("/msg ")) {
             saveToMemoryLog("TELL", sender.name, message);
         }
         else {
@@ -2990,7 +3423,11 @@ system.runInterval(() => {
                     scytheSpawnState.set(pName, true);
                 }
                 // 1. あなたの周囲7マス以内に敵が「いる（true）」か「いない（false）」かを1行で直接判定して変数に入れる！
-                const isEnemyNearby = player.dimension.getEntities({ location: player.location, maxDistance: 10, excludeTypes: ["minecraft:player", "minecraft:armor_stand"] }).length > 0;
+                const isEnemyNearby = player.dimension.getEntities({
+                    location: player.location,
+                    maxDistance: 10,
+                    excludeTypes: ["minecraft:player", "minecraft:armor_stand"],
+                }).length > 0;
                 // 2. この変数「isEnemyNearby」をそのまま使って、いつものように分岐（if文）を書くだけ！
                 if (isEnemyNearby) {
                     player.runCommand(`execute at @n[type=!arrow,type=!player,type=!armor_stand,tag=!hub,type=!item] run tp @e[name="End_${pName}"] ~ ~2 ~ ~ ~ true`);
@@ -3015,7 +3452,8 @@ system.runInterval(() => {
             // ★ 手から離した瞬間：一瞬で地の底へ消し飛ばしてから安全に消滅
             // ----------------------------------------------------
             else {
-                if (scytheSpawnState.has(pName) && scytheSpawnState.get(pName) === true) {
+                if (scytheSpawnState.has(pName) &&
+                    scytheSpawnState.get(pName) === true) {
                     player.runCommand(`execute at @e[name="End_${pName}"] as @e[name="End_${pName}"] run execute if entity @s[hasitem={location=slot.weapon.mainhand,slot=0,item=bekkei:halloween_scythe}] run give @p bekkei:halloween_scythe`);
                     player.runCommand(`execute at @e[name="Hal_${pName}"] as @e[name="Hal_${pName}"] run execute if entity @s[hasitem={location=slot.weapon.mainhand,slot=0,item=bekkei:halloween_scythe}] run give @p bekkei:halloween_scythe`);
                     player.runCommand(`tp @e[name="End_${pName}"] ~ -100 ~`);
@@ -3044,12 +3482,14 @@ world.afterEvents.playerBreakBlock.subscribe((eventData) => {
             const dropChance = Math.floor(Math.random() * 10000) + 1;
             // 3. 見事「1」を引き当てたらドロップ確定！
             if (dropChance === 1) {
-                const pName = eventData.player ? eventData.player.name : "未知のプレイヤー";
+                const pName = eventData.player
+                    ? eventData.player.name
+                    : "未知のプレイヤー";
                 // 伝説の「もみじ扇」を座標にスポーン
                 dimension.spawnItem(new ItemStack("bekkei:momiji_ougi", 1), {
                     x: location.x + 0.5,
                     y: location.y + 0.5,
-                    z: location.z + 0.5
+                    z: location.z + 0.5,
                 });
                 // 🔔 管理者の隠密ログシステムへ自動セーブ
                 if (typeof saveToMemoryLog === "function") {
@@ -3080,10 +3520,10 @@ system.runInterval(() => {
     // 2. すべてのスコアを取得して並び替え
     const participants = objective.getParticipants();
     const leaderboard = participants
-        .map(participant => {
+        .map((participant) => {
         return {
             name: participant.displayName,
-            score: objective.getScore(participant)
+            score: objective.getScore(participant),
         };
     })
         .sort((a, b) => b.score - a.score)
@@ -3109,7 +3549,7 @@ system.runInterval(() => {
     text += "§7------------------------§r";
     // 4. 【修正】'bekkei:text' かつ 'money_top' タグがついているエンティティのみに絞り込む
     const allEntities = world.getDimension("overworld").getEntities();
-    const targetRankings = allEntities.filter(entity => entity.typeId === "bekkei:text" && entity.hasTag("money_top"));
+    const targetRankings = allEntities.filter((entity) => entity.typeId === "bekkei:text" && entity.hasTag("money_top"));
     // 対象の看板だけにテキストを書き込み
     for (const entity of targetRankings) {
         entity.nameTag = text;
@@ -3124,10 +3564,10 @@ system.runInterval(() => {
     // 2. すべてのスコアを取得して並び替え
     const participants = objective.getParticipants();
     const leaderboard = participants
-        .map(participant => {
+        .map((participant) => {
         return {
             name: participant.displayName,
-            score: objective.getScore(participant) ?? 0
+            score: objective.getScore(participant) ?? 0,
         };
     })
         .sort((a, b) => b.score - a.score)
@@ -3176,7 +3616,7 @@ system.runInterval(() => {
     text += "§7------------------------§r";
     // 4. 対象エンティティの取得と反映
     const allEntities = world.getDimension("overworld").getEntities();
-    const targetRankings = allEntities.filter(entity => entity.typeId === "bekkei:text" && entity.hasTag("play_timer_top"));
+    const targetRankings = allEntities.filter((entity) => entity.typeId === "bekkei:text" && entity.hasTag("play_timer_top"));
     for (const entity of targetRankings) {
         entity.nameTag = text;
     }
@@ -3207,25 +3647,36 @@ system.runInterval(() => {
     // 同時に処理したい範囲（エリア）
     const targetAreas = [
         {
-            minX: -289, maxX: -72,
-            minY: 56, maxY: 103,
-            minZ: 263, maxZ: 500
+            // エリア1（カジノ・ロビー周辺など）
+            minX: -289,
+            maxX: -72,
+            minY: 56,
+            maxY: 103,
+            minZ: 263,
+            maxZ: 500,
         },
         {
-            minX: -100, maxX: 100,
-            minY: -64, maxY: 320,
-            minZ: -100, maxZ: 100
-        }
+            // エリア2（広範囲）
+            minX: -100,
+            maxX: 100,
+            minY: -64,
+            maxY: 320,
+            minZ: -100,
+            maxZ: 100,
+        },
     ];
     const allEntities = world.getDimension("overworld").getEntities();
     let count = 0;
-    allEntities.forEach(entity => {
+    allEntities.forEach((entity) => {
         const pos = entity.location;
         // いずれかのエリアの範囲内にいるかチェック
-        const isInTargetArea = targetAreas.some(area => {
-            return (pos.x >= area.minX && pos.x <= area.maxX &&
-                pos.y >= area.minY && pos.y <= area.maxY &&
-                pos.z >= area.minZ && pos.z <= area.maxZ);
+        const isInTargetArea = targetAreas.some((area) => {
+            return (pos.x >= area.minX &&
+                pos.x <= area.maxX &&
+                pos.y >= area.minY &&
+                pos.y <= area.maxY &&
+                pos.z >= area.minZ &&
+                pos.z <= area.maxZ);
         });
         // 範囲内にいる場合のみ処理
         if (isInTargetArea) {
@@ -3239,7 +3690,13 @@ system.runInterval(() => {
             const isArmorStand = entity.typeId === "minecraft:armor_stand";
             const isbench = entity.typeId === "bekkei:bench";
             // 上記のどれにも当てはまらない場合のみ消去
-            if (!isPlayer && !hasHubTag && !isDroppedItem && !isShopText && !isslotentity && !isArmorStand && !isbench) {
+            if (!isPlayer &&
+                !hasHubTag &&
+                !isDroppedItem &&
+                !isShopText &&
+                !isslotentity &&
+                !isArmorStand &&
+                !isbench) {
                 entity.remove();
                 count++;
             }
@@ -3253,7 +3710,9 @@ const itemTimerMap = new Map();
 // 1秒ごと（20ティックごと）に床のアイテムを監視・カウント
 system.runInterval(() => {
     // ワールド内のすべてのドロップアイテム（床に落ちているアイテム）を取得
-    const items = world.getDimension("overworld").getEntities({ type: "minecraft:item" });
+    const items = world
+        .getDimension("overworld")
+        .getEntities({ type: "minecraft:item" });
     const currentItemIds = new Set();
     for (const item of items) {
         // エンティティ固有の一意のID（id）を取得
@@ -3281,10 +3740,15 @@ system.runInterval(() => {
 }, 20); // 20 ticks = 1秒ごとに実行
 // PT（プレイヤーテレポート）の申請状態を一時保存するマップ (キー: 申請された人の名前, 値: 申請した人の名前)
 const ptRequests = new Map();
-server.system.beforeEvents.startup.subscribe(ev => {
+server.system.beforeEvents.startup.subscribe((ev) => {
     // ==========================================
     // PT統合コマンド (/bekkei:pt <アクション> <相手のゲーマータグ>)
     // ==========================================
+    ev.customCommandRegistry.registerEnum("bekkei:action", [
+        "ask",
+        "accept",
+        "deny",
+    ]);
     ev.customCommandRegistry.registerCommand({
         name: "bekkei:pt",
         description: "プレイヤーテレポート(PT)の申請・承認・拒否などを行います - §b構文/pt <アクション> <ゲーマータグ>§rアクション一覧 ask 申請を送る accept 承認 deny 拒否",
@@ -3293,76 +3757,79 @@ server.system.beforeEvents.startup.subscribe(ev => {
             {
                 name: "action",
                 description: "行いたい操作 (ask: 申請を送る / accept: 承認する / deny: 拒否する)",
-                type: server.CustomCommandParamType.String
+                type: server.CustomCommandParamType.Enum,
+                enumName: "bekkei:action",
             },
             {
                 name: "gamertag",
                 description: "対象となるプレイヤーのゲーマータグ",
-                type: server.CustomCommandParamType.String
-            }
+                type: server.CustomCommandParamType.PlayerSelector,
+            },
         ],
         optionalParameters: [],
-    }, (origin, args) => {
+    }, (origin, ...callbackArgs) => {
         const player = origin.sourceEntity;
-        if (!player)
+        if (!player || player.typeId !== "minecraft:player")
             return;
-        // 引数の取得（args[0]がaction、args[1]がgamertagになります）
-        const action = args[0].trim().toLowerCase();
-        const targetInput = args[1].trim();
+        const args = callbackArgs.length === 1 && Array.isArray(callbackArgs[0])
+            ? callbackArgs[0]
+            : callbackArgs;
+        const action = args[0];
+        const selectedPlayers = args[1];
+        const targetPlayers = Array.isArray(selectedPlayers)
+            ? selectedPlayers.filter((target) => target?.typeId === "minecraft:player" && target.isValid)
+            : selectedPlayers?.typeId === "minecraft:player" &&
+                selectedPlayers.isValid
+                ? [selectedPlayers]
+                : [];
         server.system.runTimeout(() => {
             if (!player.isValid)
                 return;
+            if (targetPlayers.length === 0) {
+                player.sendMessage("§c[PTエラー] 対象プレイヤーを指定してください。");
+                player.playSound("note.bass");
+                return;
+            }
             // ------------------------------------------
             // 【アクション：ask】 ＝ テレポート申請を送る
             // ------------------------------------------
-            if (action === "ask" || action === "send" || action === "to") {
-                // 全プレイヤーの中から、入力された名前に一致する人を検索 (大文字小文字を区別しない)
-                const allPlayers = server.world.getAllPlayers();
-                const targetPlayer = allPlayers.find(p => p.name.toLowerCase().includes(targetInput.toLowerCase()));
-                if (!targetPlayer) {
-                    player.sendMessage(`§c[PTエラー] "${targetInput}" というプレイヤーは見つかりませんでした。`);
-                    player.playSound("note.bass");
-                    return;
-                }
-                if (targetPlayer.name === player.name) {
+            if (action === "ask") {
+                const recipients = targetPlayers.filter((target) => target.name !== player.name);
+                if (recipients.length === 0) {
                     player.sendMessage("§c[PTエラー] 自分自身にPT申請は送れません。");
                     player.playSound("note.bass");
                     return;
                 }
-                // 申請データを登録 (相手の名前をキーにして、自分の名前を保存)
-                ptRequests.set(targetPlayer.name, player.name);
-                player.sendMessage(`§a[PT] §e${targetPlayer.name}§f にプレイヤーテレポート申請を送信しました。`);
+                for (const targetPlayer of recipients) {
+                    ptRequests.set(targetPlayer.name, player.name);
+                    player.sendMessage(`§a[PT] §e${targetPlayer.name}§f にプレイヤーテレポート申請を送信しました。`);
+                    targetPlayer.sendMessage(`§a[PT] §e${player.name}§f からプレイヤーテレポート申請が届いています。`);
+                    targetPlayer.sendMessage(`§a[PT] 許可する場合は §b/bekkei:pt accept ${player.name} §fを実行してください。`);
+                    targetPlayer.playSound("random.click", { volume: 1.0, pitch: 1.0 });
+                    server.system.runTimeout(() => {
+                        if (ptRequests.get(targetPlayer.name) === player.name) {
+                            ptRequests.delete(targetPlayer.name);
+                            if (player.isValid)
+                                player.sendMessage(`§c[PT] ${targetPlayer.name} への申請がタイムアウトしました。`);
+                            if (targetPlayer.isValid)
+                                targetPlayer.sendMessage(`§c[PT] ${player.name} からの申請がタイムアウトしました。`);
+                        }
+                    }, 1200);
+                }
                 player.playSound("random.pop", { volume: 0.5, pitch: 1.2 });
-                targetPlayer.sendMessage(`§a[PT] §e${player.name}§f からプレイヤーテレポート申請が届いています。`);
-                targetPlayer.sendMessage(`§a[PT] 許可する場合は §b/bekkei:pt accept ${player.name} §fを実行してください。`);
-                targetPlayer.playSound("random.click", { volume: 1.0, pitch: 1.0 });
-                // 60秒後に自動的に申請をタイムアウトさせる
-                server.system.runTimeout(() => {
-                    if (ptRequests.get(targetPlayer.name) === player.name) {
-                        ptRequests.delete(targetPlayer.name);
-                        if (player.isValid)
-                            player.sendMessage(`§c[PT] ${targetPlayer.name} への申請がタイムアウトしました。`);
-                        if (targetPlayer.isValid)
-                            targetPlayer.sendMessage(`§c[PT] ${player.name} からの申請がタイムアウトしました。`);
-                    }
-                }, 1200); // 1200 ticks = 60秒
                 return;
             }
             // ------------------------------------------
             // 【アクション：accept】 ＝ 届いている申請を承認
             // ------------------------------------------
             if (action === "accept" || action === "yes") {
-                // 自分宛ての申請があるか確認
                 const requesterName = ptRequests.get(player.name);
-                // そもそも申請が来ていない、または指定した相手からの申請ではない場合
-                // ※大文字小文字の違いや部分一致を許容してチェックします
-                if (!requesterName || !requesterName.toLowerCase().includes(targetInput.toLowerCase())) {
-                    player.sendMessage(`§c[PTエラー] ${targetInput} からのプレイヤーテレポート申請は届いていません。`);
+                const requesterPlayer = targetPlayers.find((target) => target.name.toLowerCase() === requesterName?.toLowerCase());
+                if (!requesterName || !requesterPlayer) {
+                    player.sendMessage(`§c[PTエラー] 指定したプレイヤーからのプレイヤーテレポート申請は届いていません。`);
                     player.playSound("note.bass");
                     return;
                 }
-                const allPlayers = server.world.getAllPlayers();
-                const requesterPlayer = allPlayers.find(p => p.name === requesterName);
                 if (!requesterPlayer || !requesterPlayer.isValid) {
                     player.sendMessage("§c[PTエラー] 申請元のプレイヤーがオフライン、または存在しません。");
                     ptRequests.delete(player.name);
@@ -3371,12 +3838,15 @@ server.system.beforeEvents.startup.subscribe(ev => {
                 }
                 // テレポート処理
                 requesterPlayer.teleport(player.location, {
-                    dimension: player.dimension
+                    dimension: player.dimension,
                 });
                 player.sendMessage(`§b[PT] §e${requesterPlayer.name}§a のPT申請を承認しました！`);
                 player.playSound("random.levelup", { volume: 0.5, pitch: 1.5 });
                 requesterPlayer.sendMessage(`§b[PT] §e${player.name}§a にPT申請が承認されました！`);
-                requesterPlayer.playSound("random.levelup", { volume: 0.5, pitch: 1.5 });
+                requesterPlayer.playSound("random.levelup", {
+                    volume: 0.5,
+                    pitch: 1.5,
+                });
                 ptRequests.delete(player.name);
                 return;
             }
@@ -3385,13 +3855,12 @@ server.system.beforeEvents.startup.subscribe(ev => {
             // ------------------------------------------
             if (action === "deny" || action === "no") {
                 const requesterName = ptRequests.get(player.name);
-                if (!requesterName || !requesterName.toLowerCase().includes(targetInput.toLowerCase())) {
-                    player.sendMessage(`§c[PTエラー] ${targetInput} からの申請データが見つかりません。`);
+                const requesterPlayer = targetPlayers.find((target) => target.name.toLowerCase() === requesterName?.toLowerCase());
+                if (!requesterName || !requesterPlayer) {
+                    player.sendMessage("§c[PTエラー] 指定したプレイヤーからの申請データが見つかりません。");
                     player.playSound("note.bass");
                     return;
                 }
-                const allPlayers = server.world.getAllPlayers();
-                const requesterPlayer = allPlayers.find(p => p.name === requesterName);
                 if (requesterPlayer && requesterPlayer.isValid) {
                     requesterPlayer.sendMessage(`§c[PT] ${player.name} にテレポート申請が拒否されました。`);
                     requesterPlayer.playSound("note.bass");
@@ -3474,7 +3943,7 @@ function saveShops(shops) {
 // プレイヤーごとに最後に置いたブロックを一時保存
 const lastPlacedBlocks = new Map();
 // --- カスタムコマンド登録 (/shop) ---
-system.beforeEvents.startup.subscribe(ev => {
+system.beforeEvents.startup.subscribe((ev) => {
     ev.customCommandRegistry.registerCommand({
         name: "bekkei:shop",
         description: "自分のショップの在庫やお金管理ができます - §b構文/shop",
@@ -3507,21 +3976,21 @@ world.beforeEvents.playerBreakBlock.subscribe((event) => {
         const loc = {
             x: block.location.x,
             y: block.location.y,
-            z: block.location.z
+            z: block.location.z,
         };
         system.run(() => {
             const aboveLoc = {
                 x: loc.x + 0.5,
                 y: loc.y + 1.0,
-                z: loc.z + 0.5
+                z: loc.z + 0.5,
             };
             const entities = dim.getEntities({
                 location: aboveLoc,
-                maxDistance: 0.4
+                maxDistance: 0.4,
             });
             for (const entity of entities) {
                 const tags = entity.getTags();
-                const hasShopTag = tags.some(tag => tag.endsWith("_shop") || tag.includes("_shop"));
+                const hasShopTag = tags.some((tag) => tag.endsWith("_shop") || tag.includes("_shop"));
                 if (entity.typeId === "bekkei:text" && hasShopTag) {
                     try {
                         entity.remove();
@@ -3530,7 +3999,7 @@ world.beforeEvents.playerBreakBlock.subscribe((event) => {
                 }
             }
             let customShops = loadShops();
-            const filteredShops = customShops.filter(s => !(s.x === loc.x && s.y === loc.y && s.z === loc.z));
+            const filteredShops = customShops.filter((s) => !(s.x === loc.x && s.y === loc.y && s.z === loc.z));
             saveShops(filteredShops);
         });
     }
@@ -3543,14 +4012,16 @@ system.beforeEvents.startup.subscribe((initEvent) => {
             if (!player || !block)
                 return;
             const customShops = loadShops();
-            const targetShop = customShops.find(s => s.x === block.location.x && s.y === block.location.y && s.z === block.location.z);
+            const targetShop = customShops.find((s) => s.x === block.location.x &&
+                s.y === block.location.y &&
+                s.z === block.location.z);
             if (targetShop) {
                 openShopTradeModal(player, targetShop);
             }
             else {
                 player.sendMessage(`§cこのショップブロックにはデータが紐付いていません。`);
             }
-        }
+        },
     });
 });
 // --- ④ ブロック設置時の選択・紐付けメニュー ---
@@ -3560,12 +4031,14 @@ function openShopSelectList(player) {
     form.button(`§a§l＋ 新しいショップを作る\n§2[費用: 1000円]`);
     const customShops = loadShops();
     // 💡 自分自身がオーナーのショップだけを抽出する
-    const myShops = customShops.filter(shop => shop.owner === player.name);
+    const myShops = customShops.filter((shop) => shop.owner === player.name);
     myShops.forEach((shop) => {
         const typeText = shop.isSelling ? "§6[販売]" : "§b[買取]";
         form.button(`${typeText} §l${shop.name}\n§2[価格: ${shop.price}円 / 在庫: ${shop.stock}]`);
     });
-    form.show(player).then((response) => {
+    form
+        .show(player)
+        .then((response) => {
         if (response.canceled)
             return;
         const selection = response.selection;
@@ -3578,7 +4051,7 @@ function openShopSelectList(player) {
             const selectedShop = myShops[shopIndex]; // 絞り込んだ配列から取得
             if (selectedShop && block) {
                 const allShops = loadShops();
-                const targetInAll = allShops.find(s => s.name === selectedShop.name && s.owner === player.name);
+                const targetInAll = allShops.find((s) => s.name === selectedShop.name && s.owner === player.name);
                 if (targetInAll) {
                     targetInAll.x = block.location.x;
                     targetInAll.y = block.location.y;
@@ -3592,7 +4065,8 @@ function openShopSelectList(player) {
                 player.sendMessage(`§cブロックの位置情報が見つかりませんでした。`);
             }
         }
-    }).catch(err => player.sendMessage(`エラー: ${err.message}`));
+    })
+        .catch((err) => player.sendMessage(`エラー: ${err.message}`));
 }
 // --- ⑤ /shop コマンド時のショップ個別在庫管理メニュー ---
 function openShopManageList(player) {
@@ -3600,7 +4074,7 @@ function openShopManageList(player) {
     form.title("ショップ在庫・売上管理");
     const customShops = loadShops();
     // 💡 自分（player.name）がオーナーのショップだけをフィルターする
-    const myShops = customShops.filter(shop => shop.owner === player.name);
+    const myShops = customShops.filter((shop) => shop.owner === player.name);
     if (myShops.length === 0) {
         player.sendMessage(`§cあなたが管理できるショップはまだありません。`);
         return;
@@ -3609,14 +4083,17 @@ function openShopManageList(player) {
         const typeText = shop.isSelling ? "§6[販売]" : "§b[買取]";
         form.button(`${typeText} §l${shop.name}\n§2[在庫: ${shop.stock} / 資金: ${shop.balance}円]`);
     });
-    form.show(player).then((response) => {
+    form
+        .show(player)
+        .then((response) => {
         if (response.canceled)
             return;
         const selectedShop = myShops[response.selection]; // 絞り込んだリストから選択
         if (selectedShop) {
             openShopDetailManageModal(player, selectedShop);
         }
-    }).catch(err => player.sendMessage(`エラー: ${err.message}`));
+    })
+        .catch((err) => player.sendMessage(`エラー: ${err.message}`));
 }
 // --- ⑥ 個別ショップの在庫・資金管理モーダル（所持数・所持金表示対応版） ---
 function openShopDetailManageModal(player, shopData) {
@@ -3629,7 +4106,9 @@ function openShopDetailManageModal(player, shopData) {
     modal.textField(`§e[あなた情報] 所持金: ${playerMoney}円 | 手持ちの「${shopData.itemId}」: ${playerItemCount}個\n§r§f現在のショップ在庫: ${shopData.stock}個 (価格: ${shopData.price}円)\n§r在庫の追加 (+数) / 削減 (-数)`, `例: 10 または -5`);
     // 1番目: 資金の追加・引き出し
     modal.textField(`§e現在のショップ資金: ${shopData.balance}円\n§r資金の追加 (+) / 引き出し (-)`, `例: 1000 または -1000`);
-    modal.show(player).then((result) => {
+    modal
+        .show(player)
+        .then((result) => {
         if (result.canceled)
             return;
         const values = result.formValues;
@@ -3655,7 +4134,7 @@ function openShopDetailManageModal(player, shopData) {
             }
         }
         const customShops = loadShops();
-        const targetShop = customShops.find(s => s.name === shopData.name);
+        const targetShop = customShops.find((s) => s.name === shopData.name);
         if (!targetShop)
             return;
         let msg = `§aショップ「${targetShop.name}」のデータを更新しました！`;
@@ -3695,7 +4174,8 @@ function openShopDetailManageModal(player, shopData) {
         }
         saveShops(customShops);
         player.sendMessage(msg);
-    }).catch(err => player.sendMessage(`エラー: ${err.message}`));
+    })
+        .catch((err) => player.sendMessage(`エラー: ${err.message}`));
 }
 // --- ⑦ 新しいショップを作成するフォーム ---
 function openCreateShopModal(player, block) {
@@ -3707,10 +4187,15 @@ function openCreateShopModal(player, block) {
     const modal = new ModalFormData();
     modal.title(`新しいショップの作成 (費用: 1000円)`);
     modal.textField("ショップ名（ボタンのタイトル）", "例：ダイヤ屋さん");
-    modal.dropdown("ショップの種類", ["販売 (プレイヤーに売る)", "買取 (プレイヤーから買い取る)"]);
+    modal.dropdown("ショップの種類", [
+        "販売 (プレイヤーに売る)",
+        "買取 (プレイヤーから買い取る)",
+    ]);
     modal.textField("アイテムID", "例：minecraft:diamond");
     modal.textField("価格 (1個あたりの金額)", "例：100");
-    modal.show(player).then((result) => {
+    modal
+        .show(player)
+        .then((result) => {
         if (result.canceled)
             return;
         const [shopName, shopTypeIndex, itemId, priceStr] = result.formValues;
@@ -3735,7 +4220,7 @@ function openCreateShopModal(player, block) {
             balance: 0,
             x: block ? block.location.x : 0,
             y: block ? block.location.y : 0,
-            z: block ? block.location.z : 0
+            z: block ? block.location.z : 0,
         };
         customShops.push(newShop);
         saveShops(customShops);
@@ -3743,7 +4228,8 @@ function openCreateShopModal(player, block) {
             spawnShopEntity(player, newShop, block);
         }
         player.sendMessage(`§a1000円を支払って新しいショップ「${shopName}」を作成しました！`);
-    }).catch(err => player.sendMessage(`エラー: ${err.message}`));
+    })
+        .catch((err) => player.sendMessage(`エラー: ${err.message}`));
 }
 // --- ⑧ ブロックの上に text を召喚 ＆ タグ付与 ---
 function spawnShopEntity(player, shopData, block) {
@@ -3753,7 +4239,7 @@ function spawnShopEntity(player, shopData, block) {
     const loc = {
         x: block.location.x + 0.5,
         y: block.location.y + 1.0,
-        z: block.location.z + 0.5
+        z: block.location.z + 0.5,
     };
     const typeText = shopData.isSelling ? "販売" : "買取";
     const entityName = `${shopData.name} §8[${typeText}] §f品: ${shopData.itemId} §e価格: ${shopData.price}円`;
@@ -3779,22 +4265,26 @@ function openShopTradeModal(player, shopData) {
     let maxLimit = 0;
     if (shopData.isSelling) {
         const playerMoney = getMoney(player);
-        const affordableCount = (price > 0) ? Math.floor(playerMoney / price) : stock;
+        const affordableCount = price > 0 ? Math.floor(playerMoney / price) : stock;
         maxLimit = Math.min(stock, affordableCount);
         modal.label(`§e【販売ショップ】\nアイテム: ${shopData.itemId || "不明"}\n価格: ${price}円\n現在の在庫: ${stock}個\n所持金で買える最大数: ${Math.max(0, affordableCount)}個`);
     }
     else {
         const playerHas = getPlayerItemCount(player, shopData.itemId);
-        const shopCanBuy = (price > 0) ? Math.floor(balance / price) : playerHas;
+        const shopCanBuy = price > 0 ? Math.floor(balance / price) : playerHas;
         maxLimit = Math.min(playerHas, shopCanBuy);
         modal.label(`§e【買取ショップ】\nアイテム: ${shopData.itemId || "不明"}\n価格: ${price}円\nショップ所持金: ${balance}円\n手持ちの数: ${playerHas}個`);
     }
     if (isNaN(maxLimit) || maxLimit <= 0) {
-        player.sendMessage(shopData.isSelling ? `§c在庫切れ、または所持金が足りません！` : `§c対象アイテムを持っていないか、ショップの所持金が足りません！`);
+        player.sendMessage(shopData.isSelling
+            ? `§c在庫切れ、または所持金が足りません！`
+            : `§c対象アイテムを持っていないか、ショップの所持金が足りません！`);
         return;
     }
     modal.slider("いくつ取引しますか？", 1, maxLimit);
-    modal.show(player).then((result) => {
+    modal
+        .show(player)
+        .then((result) => {
         if (result.canceled)
             return;
         if (!result.formValues || result.formValues.length === 0)
@@ -3812,7 +4302,7 @@ function openShopTradeModal(player, shopData) {
         if (amount === undefined || isNaN(amount) || amount <= 0)
             return;
         const customShops = loadShops();
-        const targetShop = customShops.find(s => s.name === shopData.name);
+        const targetShop = customShops.find((s) => s.name === shopData.name);
         if (!targetShop)
             return;
         targetShop.stock = Number(targetShop.stock) || 0;
@@ -3850,31 +4340,33 @@ function openShopTradeModal(player, shopData) {
             player.sendMessage(`§a${targetShop.itemId} を ${amount} 個売却しました！（獲得: ${totalPrice}円）`);
         }
         saveShops(customShops);
-    }).catch(err => player.sendMessage(`エラー: ${err.message}`));
+    })
+        .catch((err) => player.sendMessage(`エラー: ${err.message}`));
 }
-world.afterEvents.itemUse.subscribe(evd => {
+world.afterEvents.itemUse.subscribe((evd) => {
     if (evd.itemStack.typeId !== `bekkei:debugstick`)
         return;
     primaryMenu(evd.source);
 });
 function primaryMenu(player) {
-    new ChestFormData('large')
-        .title('§l§5Primary Menu')
-        .button(21, '§l§6Test Item 1', ['', '§r§7A testing item'], 'bekkei:rubi', 14)
-        .button(22, '§l§nTest Item 2', ['', '§r§7Another item'], 'textures/items/netherite_axe', 1, 10)
-        .button(23, '§l§bTest Item 3', ['', '§r§7A third item'], 'minecraft:tnt', 64, 0, true)
-        .button(30, '§l§2Test Item 4', ['', '§r§7A fourth item'], 'custom:item', 64, 0, true)
-        .button(45, '§l§6OPEN FURNACE MENU!', ['', '§r§7Check out the furnace UI!'], 'minecraft:furnace', 1, 0, true)
-        .pattern([
-        '_________',
-        '__xxxxx__',
-        '__x___x__',
-        '__x___x__',
-        '__xxxxx__',
-    ], {
-        x: { itemName: { rawtext: [{ text: "Pattern" }] }, itemDesc: ['§7This is a pattern!'], enchanted: false, stackAmount: 1, texture: 'minecraft:black_stained_glass_pane' },
+    new ChestFormData("large")
+        .title("§l§5Primary Menu")
+        .button(21, "§l§6Test Item 1", ["", "§r§7A testing item"], "bekkei:rubi", 14)
+        .button(22, "§l§nTest Item 2", ["", "§r§7Another item"], "textures/items/netherite_axe", 1, 10)
+        .button(23, "§l§bTest Item 3", ["", "§r§7A third item"], "minecraft:tnt", 64, 0, true)
+        .button(30, "§l§2Test Item 4", ["", "§r§7A fourth item"], "custom:item", 64, 0, true)
+        .button(45, "§l§6OPEN FURNACE MENU!", ["", "§r§7Check out the furnace UI!"], "minecraft:furnace", 1, 0, true)
+        .pattern(["_________", "__xxxxx__", "__x___x__", "__x___x__", "__xxxxx__"], {
+        x: {
+            itemName: { rawtext: [{ text: "Pattern" }] },
+            itemDesc: ["§7This is a pattern!"],
+            enchanted: false,
+            stackAmount: 1,
+            texture: "minecraft:black_stained_glass_pane",
+        },
     })
-        .show(player).then(response => {
+        .show(player)
+        .then((response) => {
         if (response.canceled)
             return;
         world.sendMessage(`${player.name} has chosen item ${response.selection}`);
@@ -3882,39 +4374,66 @@ function primaryMenu(player) {
             return furnaceMenu(player);
     });
 }
-;
 function furnaceMenu(player) {
     new FurnaceFormData(false) // true if furnace is lit or false if not
-        .title('§l§6Furnace Menu')
+        .title("§l§6Furnace Menu")
         // 0 is input item, 1 is fuel and 2 is output item.
-        .button(0, 'Cod', ['', '§7This is a fish'], 'minecraft:cod')
-        .button(1, 'Coal', ['', '§7This is fuel'], 'minecraft:coal')
-        .button(2, 'Stick', ['', '§7...which makes a stick!?'], 'textures/items/stick', 64)
-        .show(player).then(response => {
+        .button(0, "Cod", ["", "§7This is a fish"], "minecraft:cod")
+        .button(1, "Coal", ["", "§7This is fuel"], "minecraft:coal")
+        .button(2, "Stick", ["", "§7...which makes a stick!?"], "textures/items/stick", 64)
+        .show(player)
+        .then((response) => {
         if (response.canceled)
             return;
         world.sendMessage(`${player.name} has chosen item ${response.selection}`);
         return primaryMenu(player);
     });
 }
-;
-const SUITS = ['♠', '♣', '♥', '♦'];
-const RANKS = ['2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A'];
-const RANK_VALUES = { '2': 2, '3': 3, '4': 4, '5': 5, '6': 6, '7': 7, '8': 8, '9': 9, '10': 10, 'J': 11, 'Q': 12, 'K': 13, 'A': 14 };
+const SUITS = ["♠", "♣", "♥", "♦"];
+const RANKS = [
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "10",
+    "J",
+    "Q",
+    "K",
+    "A",
+];
+const RANK_VALUES = {
+    "2": 2,
+    "3": 3,
+    "4": 4,
+    "5": 5,
+    "6": 6,
+    "7": 7,
+    "8": 8,
+    "9": 9,
+    "10": 10,
+    J: 11,
+    Q: 12,
+    K: 13,
+    A: 14,
+};
 const DEFAULT_COST = 10;
 const MIN_COST = 10;
 const CURRENCY_UNIT = "G";
 const pokerSessions = new Map();
 function getSuitColor(suit) {
-    if (suit === '♥')
-        return '§c';
-    if (suit === '♦')
-        return '§6';
-    if (suit === '♠')
-        return '§7';
-    if (suit === '♣')
-        return '§a';
-    return '§f';
+    if (suit === "♥")
+        return "§c";
+    if (suit === "♦")
+        return "§6";
+    if (suit === "♠")
+        return "§7";
+    if (suit === "♣")
+        return "§a";
+    return "§f";
 }
 function createShuffledDeck() {
     const deck = [];
@@ -3925,7 +4444,7 @@ function createShuffledDeck() {
                 suit,
                 rank,
                 value: RANK_VALUES[rank],
-                name: `${color}${suit} ${rank}`
+                name: `${color}${suit} ${rank}`,
             });
         }
     }
@@ -3937,13 +4456,13 @@ function createShuffledDeck() {
 }
 // DQ11風の役判定と倍率
 function evaluatePokerHand(cards) {
-    const ranks = cards.map(c => c.value).sort((a, b) => a - b);
-    const suits = cards.map(c => c.suit);
-    const isFlush = suits.every(s => s === suits[0]);
+    const ranks = cards.map((c) => c.value).sort((a, b) => a - b);
+    const suits = cards.map((c) => c.suit);
+    const isFlush = suits.every((s) => s === suits[0]);
     let isStraight = false;
     if (ranks[4] - ranks[0] === 4 && new Set(ranks).size === 5)
         isStraight = true;
-    if (ranks.toString() === '2,3,4,5,14')
+    if (ranks.toString() === "2,3,4,5,14")
         isStraight = true;
     const counts = {};
     for (const r of ranks)
@@ -3951,36 +4470,36 @@ function evaluatePokerHand(cards) {
     const countValues = Object.values(counts).sort((a, b) => b - a);
     if (isFlush && isStraight) {
         if (ranks[0] === 10)
-            return { name: '§6ロイヤルフラッシュ！', multiplier: 500 };
-        return { name: '§eストレートフラッシュ！', multiplier: 100 };
+            return { name: "§6ロイヤルフラッシュ！", multiplier: 500 };
+        return { name: "§eストレートフラッシュ！", multiplier: 100 };
     }
     if (countValues[0] === 4)
-        return { name: '§cフォーカード！', multiplier: 50 };
+        return { name: "§cフォーカード！", multiplier: 50 };
     if (countValues[0] === 3 && countValues[1] === 2)
-        return { name: '§bフルハウス！', multiplier: 20 };
+        return { name: "§bフルハウス！", multiplier: 20 };
     if (isFlush)
-        return { name: '§aフラッシュ！', multiplier: 10 };
+        return { name: "§aフラッシュ！", multiplier: 10 };
     if (isStraight)
-        return { name: '§dストレート！', multiplier: 5 };
+        return { name: "§dストレート！", multiplier: 5 };
     if (countValues[0] === 3)
-        return { name: '§9スリーカード！', multiplier: 3 };
+        return { name: "§9スリーカード！", multiplier: 3 };
     if (countValues[0] === 2 && countValues[1] === 2)
-        return { name: '§3ツーペア！', multiplier: 2 };
-    return { name: '§8役なし（ハズレ）', multiplier: 0 };
+        return { name: "§3ツーペア！", multiplier: 2 };
+    return { name: "§8役なし（ハズレ）", multiplier: 0 };
 }
 function setupDoubleUp(session) {
     const duDeck = createShuffledDeck();
     session.duDealerCard = duDeck.pop();
     session.duChoices = [duDeck.pop(), duDeck.pop(), duDeck.pop(), duDeck.pop()];
     session.duPickedIndex = -1;
-    session.duStatus = 'playing';
-    session.phase = 'doubleup';
+    session.duStatus = "playing";
+    session.phase = "doubleup";
 }
 /**
  * ポーカーのメインメニューを開く関数
  */
 export function pokermainmenu(player, cost = DEFAULT_COST) {
-    const validCost = (typeof cost === "number" && cost >= MIN_COST) ? cost : MIN_COST;
+    const validCost = typeof cost === "number" && cost >= MIN_COST ? cost : MIN_COST;
     let session = pokerSessions.get(player.name);
     // 新規ゲーム開始時
     if (!session) {
@@ -3994,71 +4513,81 @@ export function pokermainmenu(player, cost = DEFAULT_COST) {
         player.playSound("random.orb", { pitch: 1.2 });
         player.sendMessage(`§e[ポーカー] ${validCost}${CURRENCY_UNIT} 支払ってゲームを開始！（残高: ${getMoney(player)}${CURRENCY_UNIT}）`);
         const deck = createShuffledDeck();
-        const initialCards = [deck.pop(), deck.pop(), deck.pop(), deck.pop(), deck.pop()];
+        const initialCards = [
+            deck.pop(),
+            deck.pop(),
+            deck.pop(),
+            deck.pop(),
+            deck.pop(),
+        ];
         session = {
             cost: validCost,
             deck: deck,
             cards: initialCards,
             holds: [false, false, false, false, false],
-            phase: 'select',
-            lastResult: '',
+            phase: "select",
+            lastResult: "",
             currentReward: 0,
             duDealerCard: null,
             duChoices: [],
             duPickedIndex: -1,
-            duStatus: ''
+            duStatus: "",
         };
         pokerSessions.set(player.name, session);
     }
     const currentCost = session.cost;
-    const form = new ChestFormData('small');
+    const form = new ChestFormData("small");
     // ==========================================
     // 【ダブルアップ画面】
     // ==========================================
-    if (session.phase === 'doubleup') {
+    if (session.phase === "doubleup") {
         form.title(`§lダブルアップ！ (現在: ${session.currentReward}${CURRENCY_UNIT})`);
-        form.pattern([
-            'xxxxxxxxx',
-            'x_x____xx',
-            'xxxxxxxxx',
-        ], {
-            x: { itemName: { rawtext: [{ text: "" }] }, texture: 'minecraft:black_stained_glass_pane' }
+        form.pattern(["xxxxxxxxx", "x_x____xx", "xxxxxxxxx"], {
+            x: {
+                itemName: { rawtext: [{ text: "" }] },
+                texture: "minecraft:black_stained_glass_pane",
+            },
         });
-        form.button(10, `§l§e【親】 ${session.duDealerCard.name}`, ['§r§7このカードより強い数字を選べ！', '§r§8(弱) 2 ＜ ... ＜ K ＜ A (強)'], 'minecraft:filled_map', 1);
+        form.button(10, `§l§e【親】 ${session.duDealerCard.name}`, [
+            "§r§7このカードより強い数字を選べ！",
+            "§r§8(弱) 2 ＜ ... ＜ K ＜ A (強)",
+        ], "minecraft:filled_map", 1);
         const choiceSlots = [12, 13, 14, 15];
         for (let i = 0; i < 4; i++) {
             const card = session.duChoices[i];
-            if (session.duStatus === 'playing') {
-                form.button(choiceSlots[i], `§l§b[ ? ] カード ${i + 1}`, ['§r§7クリックしてこのカードをめくる！'], 'minecraft:book', 1);
+            if (session.duStatus === "playing") {
+                form.button(choiceSlots[i], `§l§b[ ? ] カード ${i + 1}`, ["§r§7クリックしてこのカードをめくる！"], "minecraft:book", 1);
             }
             else {
-                const isPicked = (i === session.duPickedIndex);
-                const titlePrefix = isPicked ? '§l§a【選択】 ' : '§r§8';
-                const lore = isPicked ? ['§r§eあなたが選んだカード'] : ['§r§7他のカード'];
-                const icon = isPicked ? 'minecraft:writable_book' : 'minecraft:paper';
+                const isPicked = i === session.duPickedIndex;
+                const titlePrefix = isPicked ? "§l§a【選択】 " : "§r§8";
+                const lore = isPicked
+                    ? ["§r§eあなたが選んだカード"]
+                    : ["§r§7他のカード"];
+                const icon = isPicked ? "minecraft:writable_book" : "minecraft:paper";
                 form.button(choiceSlots[i], `${titlePrefix}${card.name}`, lore, icon, 1);
             }
         }
-        if (session.duStatus === 'playing') {
-            form.button(17, '§l§2やめて受け取る（終了）', [`§r§e${session.currentReward}${CURRENCY_UNIT} を受け取って終了`], 'minecraft:gold_nugget', 1);
+        if (session.duStatus === "playing") {
+            form.button(17, "§l§2やめて受け取る（終了）", [`§r§e${session.currentReward}${CURRENCY_UNIT} を受け取って終了`], "minecraft:gold_nugget", 1);
         }
-        else if (session.duStatus === 'win') {
-            form.button(17, '§l§6さらにダブルアップ！', [
+        else if (session.duStatus === "win") {
+            form.button(17, "§l§6さらにダブルアップ！", [
                 `§r§a勝利！ 現在 ${session.currentReward}${CURRENCY_UNIT}`,
-                '§r§7クリックで次の勝負へ進みます'
-            ], 'minecraft:gold_ingot', 1);
-            form.button(10, '§l§2ここでやめて受け取る（終了）', [`§r§e${session.currentReward}${CURRENCY_UNIT} を受け取って終了`], 'minecraft:emerald', 1);
+                "§r§7クリックで次の勝負へ進みます",
+            ], "minecraft:gold_ingot", 1);
+            form.button(10, "§l§2ここでやめて受け取る（終了）", [`§r§e${session.currentReward}${CURRENCY_UNIT} を受け取って終了`], "minecraft:emerald", 1);
         }
-        else if (session.duStatus === 'draw') {
-            form.button(17, '§l§e引き分け！もう一度', ['§r§7同じ強さでした。クリックで再挑戦！'], 'minecraft:clock', 1);
+        else if (session.duStatus === "draw") {
+            form.button(17, "§l§e引き分け！もう一度", ["§r§7同じ強さでした。クリックで再挑戦！"], "minecraft:clock", 1);
         }
-        else if (session.duStatus === 'lose') {
-            form.button(17, '§l§c敗北... 終了する', ['§r§7配当は没収されました...', '§r§7クリックでゲームを終了します'], 'minecraft:barrier', 1);
+        else if (session.duStatus === "lose") {
+            form.button(17, "§l§c敗北... 終了する", ["§r§7配当は没収されました...", "§r§7クリックでゲームを終了します"], "minecraft:barrier", 1);
         }
-        form.show(player).then(response => {
+        form.show(player).then((response) => {
             if (response.canceled) {
                 // 敗北確定後に閉じた場合は完全終了
-                if (session.duStatus === 'lose') {
+                if (session.duStatus === "lose") {
                     pokerSessions.delete(player.name);
                     return;
                 }
@@ -4067,7 +4596,7 @@ export function pokermainmenu(player, cost = DEFAULT_COST) {
                 return;
             }
             const sel = response.selection;
-            if (session.duStatus === 'playing') {
+            if (session.duStatus === "playing") {
                 if (choiceSlots.includes(sel)) {
                     const idx = choiceSlots.indexOf(sel);
                     session.duPickedIndex = idx;
@@ -4076,18 +4605,18 @@ export function pokermainmenu(player, cost = DEFAULT_COST) {
                     player.playSound("item.book.page_turn");
                     if (pickedCard.value > dealerCard.value) {
                         session.currentReward *= 2;
-                        session.duStatus = 'win';
+                        session.duStatus = "win";
                         player.playSound("random.levelup", { pitch: 1.2 });
                         player.sendMessage(`§a[ダブルアップ] 勝ち！ (${pickedCard.name}§a ＞ ${dealerCard.name}§a) 配当が §e${session.currentReward}${CURRENCY_UNIT} §aになった！`);
                     }
                     else if (pickedCard.value === dealerCard.value) {
-                        session.duStatus = 'draw';
+                        session.duStatus = "draw";
                         player.playSound("note.pling", { pitch: 1.0 });
                         player.sendMessage(`§e[ダブルアップ] 引き分け！ (${pickedCard.name}§e ＝ ${dealerCard.name}§e) もう一回！`);
                     }
                     else {
                         session.currentReward = 0;
-                        session.duStatus = 'lose';
+                        session.duStatus = "lose";
                         player.playSound("note.bass", { pitch: 0.6 });
                         player.sendMessage(`§c[ダブルアップ] 負け... (${pickedCard.name}§c ＜ ${dealerCard.name}§c) 獲得賞金は没収されました！`);
                     }
@@ -4102,7 +4631,7 @@ export function pokermainmenu(player, cost = DEFAULT_COST) {
                     return;
                 }
             }
-            else if (session.duStatus === 'win') {
+            else if (session.duStatus === "win") {
                 if (sel === 10) {
                     addMoney(player, session.currentReward);
                     player.playSound("random.toast");
@@ -4117,13 +4646,13 @@ export function pokermainmenu(player, cost = DEFAULT_COST) {
                     return;
                 }
             }
-            else if (session.duStatus === 'draw' && sel === 17) {
+            else if (session.duStatus === "draw" && sel === 17) {
                 player.playSound("item.book.page_turn");
                 setupDoubleUp(session);
                 system.run(() => pokermainmenu(player, currentCost));
                 return;
             }
-            else if (session.duStatus === 'lose' && sel === 17) {
+            else if (session.duStatus === "lose" && sel === 17) {
                 // 敗北後の終了ボタン：セッション削除して画面を閉じる（再戦しない）
                 pokerSessions.delete(player.name);
                 player.sendMessage("§7[ポーカー] ゲームを終了しました。");
@@ -4137,73 +4666,74 @@ export function pokermainmenu(player, cost = DEFAULT_COST) {
     // 【通常ポーカー画面】
     // ==========================================
     form.title(`§lポーカー台 (${currentCost}${CURRENCY_UNIT}卓 / 所持:${getMoney(player)}${CURRENCY_UNIT})`);
-    form.pattern([
-        'xxxxxxxxx',
-        'x_x_x_x_x',
-        'xxxxxxxxx',
-    ], {
-        x: { itemName: { rawtext: [{ text: "" }] }, texture: 'minecraft:black_stained_glass_pane' }
+    form.pattern(["xxxxxxxxx", "x_x_x_x_x", "xxxxxxxxx"], {
+        x: {
+            itemName: { rawtext: [{ text: "" }] },
+            texture: "minecraft:black_stained_glass_pane",
+        },
     });
     const cardSlots = [11, 12, 13, 14, 15];
     for (let i = 0; i < 5; i++) {
         const card = session.cards[i];
         const isHeld = session.holds[i];
         let lore = [];
-        if (session.phase === 'select') {
-            const statusText = isHeld ? '§a【キープ中 (固定)】' : '§e【交換対象】';
+        if (session.phase === "select") {
+            const statusText = isHeld ? "§a【キープ中 (固定)】" : "§e【交換対象】";
             lore = [`§r§7クリックしてキープを切替`, `§r状態: ${statusText}`];
         }
         else {
             lore = [`§r§7結果: ${session.lastResult}`];
         }
-        const icon = isHeld ? 'minecraft:writable_book' : 'minecraft:paper';
+        const icon = isHeld ? "minecraft:writable_book" : "minecraft:paper";
         form.button(cardSlots[i], `§l${card.name}`, lore, icon, 1);
     }
-    if (session.phase === 'result' && session.currentReward > 0) {
-        form.button(9, '§l§6★ダブルアップに挑戦！', [
+    if (session.phase === "result" && session.currentReward > 0) {
+        form.button(9, "§l§6★ダブルアップに挑戦！", [
             `§r§e現在の獲得額: ${session.currentReward}${CURRENCY_UNIT}`,
-            '§r§7勝てば2倍！負ければ0！'
-        ], 'minecraft:nether_star', 1);
+            "§r§7勝てば2倍！負ければ0！",
+        ], "minecraft:nether_star", 1);
     }
     // ▼▼▼ 【追加】結果画面に「再度挑戦する」ボタンを配置 ▼▼▼
-    if (session.phase === 'result') {
-        form.button(10, '§l§a再度挑戦する', [
+    if (session.phase === "result") {
+        form.button(10, "§l§a再度挑戦する", [
             `§r§eベット額: ${currentCost}${CURRENCY_UNIT}`,
-            session.currentReward > 0 ? '§r§7(現在の賞金も自動受取されます)' : '§r§7すぐに次のゲームを開始します'
-        ], 'minecraft:repeating_command_block', 1);
+            session.currentReward > 0
+                ? "§r§7(現在の賞金も自動受取されます)"
+                : "§r§7すぐに次のゲームを開始します",
+        ], "minecraft:repeating_command_block", 1);
     }
     // ▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲
-    let actionTitle = '';
+    let actionTitle = "";
     let actionLore = [];
-    let actionIcon = 'minecraft:gold_ingot';
-    if (session.phase === 'select') {
-        actionTitle = '§l§4カード交換！';
-        actionLore = ['§r§7選択していないカードを交換し、', '§r§7役を判定します'];
+    let actionIcon = "minecraft:gold_ingot";
+    if (session.phase === "select") {
+        actionTitle = "§l§4カード交換！";
+        actionLore = ["§r§7選択していないカードを交換し、", "§r§7役を判定します"];
     }
     else {
         if (session.currentReward > 0) {
-            actionTitle = '§l§2受け取って終了';
+            actionTitle = "§l§2受け取って終了";
             actionLore = [
                 `§r§a獲得: ${session.currentReward}${CURRENCY_UNIT}`,
-                '§r§7クリックで賞金を受け取り終了します'
+                "§r§7クリックで賞金を受け取り終了します",
             ];
-            actionIcon = 'minecraft:emerald';
+            actionIcon = "minecraft:emerald";
         }
         else {
-            actionTitle = '§l§7終了する';
+            actionTitle = "§l§7終了する";
             actionLore = [
                 `§r§f結果: ${session.lastResult}`,
-                '§r§7クリックでゲームを終了します',
-                '§r§8(再戦時は新しいベット額を指定できます)'
+                "§r§7クリックでゲームを終了します",
+                "§r§8(再戦時は新しいベット額を指定できます)",
             ];
-            actionIcon = 'minecraft:barrier';
+            actionIcon = "minecraft:barrier";
         }
     }
     form.button(17, actionTitle, actionLore, actionIcon, 1);
-    form.show(player).then(response => {
+    form.show(player).then((response) => {
         if (response.canceled) {
             // 結果発表後に×で閉じた場合は完全終了（賞金があれば自動付与）
-            if (session.phase === 'result') {
+            if (session.phase === "result") {
                 if (session.currentReward > 0) {
                     addMoney(player, session.currentReward);
                     player.playSound("random.toast");
@@ -4220,21 +4750,25 @@ export function pokermainmenu(player, cost = DEFAULT_COST) {
             return;
         }
         const selection = response.selection;
-        if (session.phase === 'select' && cardSlots.includes(selection)) {
+        if (session.phase === "select" && cardSlots.includes(selection)) {
             const index = cardSlots.indexOf(selection);
             session.holds[index] = !session.holds[index];
-            player.playSound("random.click", { pitch: session.holds[index] ? 1.4 : 0.9 });
+            player.playSound("random.click", {
+                pitch: session.holds[index] ? 1.4 : 0.9,
+            });
             system.run(() => pokermainmenu(player, currentCost));
             return;
         }
-        if (session.phase === 'result' && session.currentReward > 0 && selection === 9) {
+        if (session.phase === "result" &&
+            session.currentReward > 0 &&
+            selection === 9) {
             player.playSound("item.book.page_turn");
             setupDoubleUp(session);
             system.run(() => pokermainmenu(player, currentCost));
             return;
         }
         // ▼▼▼ 【追加】「再度挑戦する」ボタンが押されたときの処理 ▼▼▼
-        if (session.phase === 'result' && selection === 10) {
+        if (session.phase === "result" && selection === 10) {
             const currentMoney = getMoney(player);
             if (currentMoney < currentCost) {
                 player.playSound("note.bass", { pitch: 0.7 });
@@ -4251,23 +4785,29 @@ export function pokermainmenu(player, cost = DEFAULT_COST) {
             player.sendMessage(`§e[ポーカー] ${currentCost}${CURRENCY_UNIT} 支払って再挑戦！（残高: ${getMoney(player)}${CURRENCY_UNIT}）`);
             // セッションの状態をリセットして新しくカードを配る
             const deck = createShuffledDeck();
-            const initialCards = [deck.pop(), deck.pop(), deck.pop(), deck.pop(), deck.pop()];
+            const initialCards = [
+                deck.pop(),
+                deck.pop(),
+                deck.pop(),
+                deck.pop(),
+                deck.pop(),
+            ];
             session.deck = deck;
             session.cards = initialCards;
             session.holds = [false, false, false, false, false];
-            session.phase = 'select';
-            session.lastResult = '';
+            session.phase = "select";
+            session.lastResult = "";
             session.currentReward = 0;
             session.duDealerCard = null;
             session.duChoices = [];
             session.duPickedIndex = -1;
-            session.duStatus = '';
+            session.duStatus = "";
             system.run(() => pokermainmenu(player, currentCost));
             return;
         }
         // ▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲
         if (selection === 17) {
-            if (session.phase === 'select') {
+            if (session.phase === "select") {
                 player.playSound("item.book.page_turn");
                 for (let i = 0; i < 5; i++) {
                     if (!session.holds[i]) {
@@ -4276,7 +4816,7 @@ export function pokermainmenu(player, cost = DEFAULT_COST) {
                 }
                 const result = evaluatePokerHand(session.cards);
                 session.lastResult = result.name;
-                session.phase = 'result';
+                session.phase = "result";
                 session.currentReward = currentCost * result.multiplier;
                 if (session.currentReward > 0) {
                     player.playSound("random.levelup");
@@ -4304,32 +4844,38 @@ export function pokermainmenu(player, cost = DEFAULT_COST) {
     });
 }
 // カスタムコマンド登録 (bank)
-server.system.beforeEvents.startup.subscribe(ev => {
+server.system.beforeEvents.startup.subscribe((ev) => {
     ev.customCommandRegistry.registerCommand({
         name: "bekkei:poker",
         description: "ソロポーカーを始めます - §b構文/poker <かけ額>",
         permissionLevel: server.CommandPermissionLevel.Any,
         mandatoryParameters: [],
-        optionalParameters: [{ name: "cost", type: CustomCommandParamType.Integer }],
+        optionalParameters: [
+            { name: "cost", type: CustomCommandParamType.Integer },
+        ],
     }, (origin, cost) => {
         const player = origin.sourceEntity;
         if (!(player instanceof Player)) {
             return {
                 status: CustomCommandStatus.Failure,
-                message: "プレイヤーのみ実行できます"
+                message: "プレイヤーのみ実行できます",
             };
         }
         // 省略された場合や10未満の数値が入力された場合は自動で10にする
-        const validCost = (typeof cost === "number" && cost >= 10) ? cost : 10;
+        const validCost = typeof cost === "number" && cost >= 10 ? cost : 10;
         system.run(() => {
             pokermainmenu(player, validCost);
         });
         return { status: CustomCommandStatus.Success };
     });
 });
-server.system.beforeEvents.startup.subscribe(ev => {
+server.system.beforeEvents.startup.subscribe((ev) => {
     // 1. ブラックジャックのモード選択肢をEnumとして登録
-    ev.customCommandRegistry.registerEnum("bekkei:blackjack_mode", ["normal", "high_risk", "low_target"]);
+    ev.customCommandRegistry.registerEnum("bekkei:blackjack_mode", [
+        "normal",
+        "high_risk",
+        "low_target",
+    ]);
     ev.customCommandRegistry.registerCommand({
         name: "bekkei:blackjack",
         description: "ブラックジャックを始めます - §b構文/blackjack [かけ額] [モード]",
@@ -4337,18 +4883,22 @@ server.system.beforeEvents.startup.subscribe(ev => {
         mandatoryParameters: [],
         optionalParameters: [
             { name: "cost", type: CustomCommandParamType.Integer },
-            { name: "mode", type: CustomCommandParamType.Enum, enumName: "bekkei:blackjack_mode" } // Enumを指定
+            {
+                name: "mode",
+                type: CustomCommandParamType.Enum,
+                enumName: "bekkei:blackjack_mode",
+            }, // Enumを指定
         ],
     }, (origin, cost, mode) => {
         const player = origin.sourceEntity;
         if (!(player instanceof Player)) {
             return {
                 status: CustomCommandStatus.Failure,
-                message: "プレイヤーのみ実行できます"
+                message: "プレイヤーのみ実行できます",
             };
         }
-        const validCost = (typeof cost === "number" && cost >= 10) ? cost : 10;
-        const selectedMode = (typeof mode === "string") ? mode : "normal";
+        const validCost = typeof cost === "number" && cost >= 10 ? cost : 10;
+        const selectedMode = typeof mode === "string" ? mode : "normal";
         system.run(() => {
             blackjackMainMenu(player, validCost, selectedMode);
         });
@@ -4357,9 +4907,9 @@ server.system.beforeEvents.startup.subscribe(ev => {
 });
 // カードの数値換算（J, Q, Kは10、Aは一旦11として計算）
 function getCardValue(rank) {
-    if (['J', 'Q', 'K'].includes(rank))
+    if (["J", "Q", "K"].includes(rank))
         return 10;
-    if (rank === 'A')
+    if (rank === "A")
         return 11;
     return parseInt(rank, 10);
 }
@@ -4370,7 +4920,7 @@ function calculateHandTotal(cards) {
     let aces = 0;
     for (const card of cards) {
         total += card.value;
-        if (card.rank === 'A')
+        if (card.rank === "A")
             aces++;
     }
     while (total > 21 && aces > 0) {
@@ -4405,79 +4955,86 @@ export function blackjackMainMenu(player, cost = 10, mode = "normal") {
             deck: deck,
             playerCards: [deck.pop(), deck.pop()],
             dealerCards: [deck.pop(), deck.pop()],
-            phase: 'playing', // 'playing', 'dealer_turn', 'result'
-            resultText: '',
+            phase: "playing", // 'playing', 'dealer_turn', 'result'
+            resultText: "",
             reward: 0,
-            isFinished: false
+            isFinished: false,
         };
         blackjackSessions.set(player.name, session);
     }
     // モードごとの目標値やバースト値の設定
-    const targetLimit = (session.mode === 'low_target') ? 16 : 21;
-    const dealerStopLimit = (session.mode === 'high_risk') ? 19 : 17;
-    const form = new ChestFormData('large'); // 6行の大型チェストUI
+    const targetLimit = session.mode === "low_target" ? 16 : 21;
+    const dealerStopLimit = session.mode === "high_risk" ? 19 : 17;
+    const form = new ChestFormData("large"); // 6行の大型チェストUI
     let modeTitleName = "のーまる";
-    if (session.mode === 'high_risk')
+    if (session.mode === "high_risk")
         modeTitleName = "§cHighRisk (3倍卓)";
-    if (session.mode === 'low_target')
+    if (session.mode === "low_target")
         modeTitleName = "§eLowTarget (目標16+3倍卓)";
     form.title(`§lBlackJack [${modeTitleName}] (${session.cost}G)`);
     // 背景の黒ガラスパネル
     form.pattern([
-        'xxxxxxxxx',
-        'x_______x',
-        'x_______x',
-        'x_______x',
-        'x_______x',
-        'xxxxxxxxx',
+        "xxxxxxxxx",
+        "x_______x",
+        "x_______x",
+        "x_______x",
+        "x_______x",
+        "xxxxxxxxx",
     ], {
-        x: { itemName: { rawtext: [{ text: "" }] }, texture: 'minecraft:black_stained_glass_pane' }
+        x: {
+            itemName: { rawtext: [{ text: "" }] },
+            texture: "minecraft:black_stained_glass_pane",
+        },
     });
-    const dealerTotal = session.phase === 'playing'
+    const dealerTotal = session.phase === "playing"
         ? session.dealerCards[0].value
         : calculateHandTotal(session.dealerCards);
     // ==========================================
     // 【ディーラーの手札表示エリア (上段)】
     // ==========================================
-    form.button(4, `§l§cディーラー合計: ${session.phase === 'playing' ? '??' : dealerTotal}`, [`§r§7勝負の相手 (停止基準: ${dealerStopLimit})`], 'minecraft:player_head', Math.max(1, Math.min(64, dealerTotal)));
+    form.button(4, `§l§cディーラー合計: ${session.phase === "playing" ? "??" : dealerTotal}`, [`§r§7勝負の相手 (停止基準: ${dealerStopLimit})`], "minecraft:player_head", Math.max(1, Math.min(64, dealerTotal)));
     for (let i = 0; i < session.dealerCards.length; i++) {
         const card = session.dealerCards[i];
-        const isHidden = (session.phase === 'playing' && i === 1);
-        const cardName = isHidden ? '§8[ ? ] 裏向きカード' : `§l${card.name}`;
-        const icon = isHidden ? 'minecraft:book' : 'minecraft:paper';
-        form.button(12 + i, cardName, ['§r§7ディーラーのカード'], icon, 1);
+        const isHidden = session.phase === "playing" && i === 1;
+        const cardName = isHidden ? "§8[ ? ] 裏向きカード" : `§l${card.name}`;
+        const icon = isHidden ? "minecraft:book" : "minecraft:paper";
+        form.button(12 + i, cardName, ["§r§7ディーラーのカード"], icon, 1);
     }
     // ==========================================
     // 【プレイヤーの手札表示エリア (中段)】
     // ==========================================
     const playerTotal = calculateHandTotal(session.playerCards);
-    form.button(40, `§l§eあなたの合計: ${playerTotal}`, [`§r§7${targetLimit}に近い方が勝ち！`], 'minecraft:white_wool', Math.max(1, Math.min(64, playerTotal)));
+    form.button(40, `§l§eあなたの合計: ${playerTotal}`, [`§r§7${targetLimit}に近い方が勝ち！`], "minecraft:white_wool", Math.max(1, Math.min(64, playerTotal)));
     for (let i = 0; i < session.playerCards.length; i++) {
         const card = session.playerCards[i];
-        form.button(28 + i, `§l${card.name}`, ['§r§7あなたの手札'], 'minecraft:paper', 1);
+        form.button(28 + i, `§l${card.name}`, ["§r§7あなたの手札"], "minecraft:paper", 1);
     }
     // ==========================================
     // 【操作ボタンエリア (下段)】
     // ==========================================
-    if (session.phase === 'playing') {
-        form.button(47, '§l§a＋ ヒット', ['§r§7カードをもう1枚引きます'], 'minecraft:emerald_block', 1);
-        form.button(49, '§l§c■ スタンド', ['§r§7カードを確定し、ディーラーの番にします'], 'minecraft:redstone_block', 1);
-        const canDouble = (session.playerCards.length === 2 && getMoney(player) >= session.baseCost);
-        form.button(51, canDouble ? '§l§6★ ダブルダウン' : '§8× ダブルダウン不可', canDouble ? [`§r§e追加で ${session.baseCost}G を賭け`, '§r§7カードを1枚だけ引いて勝負！'] : ['§r§c所持金不足 または 2枚目以外'], canDouble ? 'minecraft:gold_block' : 'minecraft:barrier', 1);
+    if (session.phase === "playing") {
+        form.button(47, "§l§a＋ ヒット", ["§r§7カードをもう1枚引きます"], "minecraft:emerald_block", 1);
+        form.button(49, "§l§c■ スタンド", ["§r§7カードを確定し、ディーラーの番にします"], "minecraft:redstone_block", 1);
+        const canDouble = session.playerCards.length === 2 && getMoney(player) >= session.baseCost;
+        form.button(51, canDouble ? "§l§6★ ダブルダウン" : "§8× ダブルダウン不可", canDouble
+            ? [
+                `§r§e追加で ${session.baseCost}G を賭け`,
+                "§r§7カードを1枚だけ引いて勝負！",
+            ]
+            : ["§r§c所持金不足 または 2枚目以外"], canDouble ? "minecraft:gold_block" : "minecraft:barrier", 1);
     }
-    else if (session.phase === 'dealer_turn') {
-        form.button(49, '§l§eディーラーにカードを引かせる', ['§r§7クリックしてディーラーの手札を進める'], 'minecraft:yellow_wool', 1);
+    else if (session.phase === "dealer_turn") {
+        form.button(49, "§l§eディーラーにカードを引かせる", ["§r§7クリックしてディーラーの手札を進める"], "minecraft:yellow_wool", 1);
     }
-    else if (session.phase === 'result') {
+    else if (session.phase === "result") {
         const playerTotal = calculateHandTotal(session.playerCards);
-        form.button(40, `§l§f結果: ${session.resultText}`, [`§r§e獲得賞金: ${session.reward || 0}G`], session.reward > 0 ? 'minecraft:gold_ingot' : 'minecraft:barrier', Math.max(1, Math.min(64, playerTotal)) // ★ 勝ち・負けに関わらず、アイテムの個数をプレイヤーの合計点数にする
-        );
-        form.button(49, '§l§a再度挑戦する', [`§r§eベット額: ${session.baseCost}G`, '§r§7続けてもう一度遊ぶ'], 'minecraft:repeating_command_block', 1);
-        form.button(53, '§l§7終了する', ['§r§7ゲームを終了して報酬を受け取る'], 'minecraft:barrier', 1);
+        form.button(40, `§l§f結果: ${session.resultText}`, [`§r§e獲得賞金: ${session.reward || 0}G`], session.reward > 0 ? "minecraft:gold_ingot" : "minecraft:barrier", Math.max(1, Math.min(64, playerTotal)));
+        form.button(49, "§l§a再度挑戦する", [`§r§eベット額: ${session.baseCost}G`, "§r§7続けてもう一度遊ぶ"], "minecraft:repeating_command_block", 1);
+        form.button(53, "§l§7終了する", ["§r§7ゲームを終了して報酬を受け取る"], "minecraft:barrier", 1);
     }
-    form.show(player).then(response => {
+    form.show(player).then((response) => {
         if (response.canceled) {
-            if (session.phase === 'result') {
+            if (session.phase === "result") {
                 // 結果画面で×を押した場合：報酬があれば自動付与して終了メッセージ
                 if (session.reward > 0) {
                     addMoney(player, session.reward);
@@ -4494,23 +5051,25 @@ export function blackjackMainMenu(player, cost = 10, mode = "normal") {
             return;
         }
         const sel = response.selection;
-        if (session.phase === 'playing') {
-            if (sel === 47) { // ヒット
+        if (session.phase === "playing") {
+            if (sel === 47) {
+                // ヒット
                 player.playSound("item.book.page_turn");
                 session.playerCards.push(session.deck.pop());
                 const currentTotal = calculateHandTotal(session.playerCards);
                 if (currentTotal > targetLimit) {
-                    session.phase = 'result';
+                    session.phase = "result";
                     session.reward = 0;
-                    session.resultText = '§cバースト！(負け)';
+                    session.resultText = "§cバースト！(負け)";
                     player.playSound("note.bass", { pitch: 0.5 });
                 }
                 system.run(() => blackjackMainMenu(player, session.cost, session.mode));
                 return;
             }
-            else if (sel === 49) { // スタンド
+            else if (sel === 49) {
+                // スタンド
                 player.playSound("random.levelup");
-                session.phase = 'dealer_turn';
+                session.phase = "dealer_turn";
                 let dealerTotal = calculateHandTotal(session.dealerCards);
                 if (dealerTotal >= dealerStopLimit) {
                     resolveDealerTurnResult(player, session);
@@ -4518,21 +5077,23 @@ export function blackjackMainMenu(player, cost = 10, mode = "normal") {
                 system.run(() => blackjackMainMenu(player, session.cost, session.mode));
                 return;
             }
-            else if (sel === 51) { // ダブルダウン
+            else if (sel === 51) {
+                // ダブルダウン
                 const currentMoney = getMoney(player);
-                if (session.playerCards.length === 2 && currentMoney >= session.baseCost) {
+                if (session.playerCards.length === 2 &&
+                    currentMoney >= session.baseCost) {
                     addMoney(player, -session.baseCost);
                     session.cost += session.baseCost; // 賭け金にベースコストを追加
                     player.playSound("random.totem");
                     session.playerCards.push(session.deck.pop());
                     const currentTotal = calculateHandTotal(session.playerCards);
                     if (currentTotal > targetLimit) {
-                        session.phase = 'result';
+                        session.phase = "result";
                         session.reward = 0;
-                        session.resultText = '§cバースト！(負け)';
+                        session.resultText = "§cバースト！(負け)";
                     }
                     else {
-                        session.phase = 'dealer_turn';
+                        session.phase = "dealer_turn";
                         let dealerTotal = calculateHandTotal(session.dealerCards);
                         if (dealerTotal >= dealerStopLimit) {
                             resolveDealerTurnResult(player, session);
@@ -4543,8 +5104,9 @@ export function blackjackMainMenu(player, cost = 10, mode = "normal") {
                 return;
             }
         }
-        else if (session.phase === 'dealer_turn') {
-            if (sel === 49) { // ディーラーに1枚引かせる
+        else if (session.phase === "dealer_turn") {
+            if (sel === 49) {
+                // ディーラーに1枚引かせる
                 let dealerTotal = calculateHandTotal(session.dealerCards);
                 if (dealerTotal < dealerStopLimit) {
                     player.playSound("item.book.page_turn");
@@ -4558,15 +5120,17 @@ export function blackjackMainMenu(player, cost = 10, mode = "normal") {
                 return;
             }
         }
-        else if (session.phase === 'result') {
-            if (sel === 49) { // 再度挑戦する
+        else if (session.phase === "result") {
+            if (sel === 49) {
+                // 再度挑戦する
                 const originalCost = session.baseCost || cost;
                 const currentMode = session.mode || mode;
                 blackjackSessions.delete(player.name);
                 system.run(() => blackjackMainMenu(player, originalCost, currentMode));
                 return;
             }
-            else if (sel === 53) { // 終了するボタン
+            else if (sel === 53) {
+                // 終了するボタン
                 if (session.reward > 0) {
                     addMoney(player, session.reward);
                 }
@@ -4582,39 +5146,39 @@ export function blackjackMainMenu(player, cost = 10, mode = "normal") {
 }
 // 勝敗判定（モードに応じた配当やルールを適用）
 function resolveDealerTurnResult(player, session) {
-    session.phase = 'result';
+    session.phase = "result";
     let dealerTotal = calculateHandTotal(session.dealerCards);
     const playerTotal = calculateHandTotal(session.playerCards);
-    const targetLimit = (session.mode === 'low_target') ? 16 : 21;
-    const multiplier = (session.mode === 'high_risk') ? 3 : 2;
+    const targetLimit = session.mode === "low_target" ? 16 : 21;
+    const multiplier = session.mode === "high_risk" ? 3 : 2;
     if (playerTotal > targetLimit) {
         session.reward = 0;
-        session.resultText = '§cバースト (敗北)';
+        session.resultText = "§cバースト (敗北)";
         player.playSound("note.bass", { pitch: 0.5 });
         return;
     }
     if (dealerTotal > targetLimit) {
         session.reward = session.cost * multiplier;
         addMoney(player, session.reward);
-        session.resultTest = '§aディーラーバースト (勝利！)';
+        session.resultTest = "§aディーラーバースト (勝利！)";
         player.playSound("random.toast");
         return;
     }
     if (playerTotal > dealerTotal) {
         session.reward = session.cost * multiplier;
         addMoney(player, session.reward);
-        session.resultTest = '§a勝利！';
+        session.resultTest = "§a勝利！";
         player.playSound("random.toast");
     }
     else if (playerTotal === dealerTotal) {
         session.reward = session.cost;
         addMoney(player, session.reward);
-        session.resultTest = '§e引き分け (返還)';
+        session.resultTest = "§e引き分け (返還)";
         player.playSound("note.pling");
     }
     else {
         session.reward = 0;
-        session.resultTest = '§c負け...';
+        session.resultTest = "§c負け...";
         player.playSound("note.bass");
     }
 }
@@ -4725,6 +5289,6 @@ system.beforeEvents.startup.subscribe((startupEvent) => {
                 durabilityComp.damage = nextDamage;
                 equippable.setEquipment("Mainhand", itemStack);
             }
-        }
+        },
     });
 });
