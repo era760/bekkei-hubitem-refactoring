@@ -459,9 +459,6 @@ world.afterEvents.worldLoad.subscribe(() => {
   if (!server.world.scoreboard.getObjective("first_join")) {
     server.world.scoreboard.addObjective("first_join", "入ったことがあるか");
   }
-  if (!server.world.scoreboard.getObjective("crafter_xp")) {
-    server.world.scoreboard.addObjective("crafter_xp", "クラフトXP");
-  }
 });
 
 //  【設定箇所】ガチャボタンの座標設定
@@ -4525,8 +4522,6 @@ const CRAFT_RECIPES = [
   {
     id: "bekkei:gacha_ticket",
     name: "ガチャチケット",
-    giveXp: 15,
-    minLevel: 1,
     icon: "textures/items/gacha_ticket",
     requirements: [
       { id: "minecraft:paper", amount: 10, name: "紙" },
@@ -4536,8 +4531,6 @@ const CRAFT_RECIPES = [
   {
     id: "bekkei:stone_breaker",
     name: "ストーンブレイカー",
-    giveXp: 2000,
-    minLevel: 25,
     icon: "textures/items/tools/stone_breaker",
     requirements: [
       { id: "minecraft:cobblestone", amount: 256, name: "丸石" },
@@ -4548,8 +4541,6 @@ const CRAFT_RECIPES = [
   {
     id: "bekkei:orestaff",
     name: "§l§4鉱§1石§b杖§r（§l§4こう§1せき§bじょう§r）",
-    giveXp: 10000,
-    minLevel: 50,
     icon: "textures/items/tools/orestaff",
     requirements: [
       { id: "minecraft:diamond_block", amount: 16, name: "ダイヤモンドブロック" },
@@ -4562,8 +4553,6 @@ const CRAFT_RECIPES = [
   {
     id: "bekkei:messhintou",
     name: "滅震刀 (めっしんとう)",
-    giveXp: 10000,
-    minLevel: 100,
     icon: "textures/items/tools/destructionseismic_sword",
     requirements: [
       { id: "minecraft:diamond", amount: 64, name: "ダイヤモンド" },
@@ -4572,21 +4561,6 @@ const CRAFT_RECIPES = [
     ],
   },
 ];
-
-function getCraftLevel(totalXp) {
-  let level = 1;
-  let remainingXp = totalXp;
-  let requiredXp = 10;
-
-  while (true) {
-    requiredXp = Math.floor(level * level * 0.5 + 10);
-    if (remainingXp < requiredXp) break;
-    remainingXp -= requiredXp;
-    level++;
-  }
-
-  return { level, remainingXp, requiredXp };
-}
 
 function getMissingCraftItems(player, requirements) {
   const container = player.getComponent("minecraft:inventory")?.container;
@@ -4663,27 +4637,18 @@ server.system.beforeEvents.startup.subscribe((ev) => {
       }
 
       system.run(() => {
-        const crafterXpObjective =
-          world.scoreboard.getObjective("crafter_xp") ??
-          world.scoreboard.addObjective("crafter_xp", "クラフトXP");
-        const oldProgress = getCraftLevel(
-          crafterXpObjective.getScore(player) ?? 0,
-        );
         const form = new ActionFormData()
           .title("§b匠のクラフトメニュー")
           .body(
-            `現在のクラフトLv: §eLv.${oldProgress.level}§r\n製造したいカスタムアイテムを選択してください。\n完成時にクラフトXPを獲得できます。`,
+            "製造したいカスタムアイテムを選択してください。",
           );
 
         for (const recipe of CRAFT_RECIPES) {
           const requirements = recipe.requirements
             .map((item) => `${item.name}x${item.amount}`)
             .join(" / ");
-          const levelRequirement = recipe.minLevel
-            ? ` §7[要Lv.${recipe.minLevel}]`
-            : "";
           form.button(
-            `§0[製造] §l${recipe.name}§r${levelRequirement}\n§2【素材】${requirements} §d[+${recipe.giveXp} XP]`,
+            `§0[製造] §l${recipe.name}§r\n§2【素材】${requirements}`,
             recipe.icon,
           );
         }
@@ -4695,14 +4660,6 @@ server.system.beforeEvents.startup.subscribe((ev) => {
 
             const recipe = CRAFT_RECIPES[response.selection];
             if (!recipe) return;
-
-            if (oldProgress.level < recipe.minLevel) {
-              player.sendMessage(
-                `§c[クラフト失敗] ${recipe.name} の製造には §eLv.${recipe.minLevel} §c以上が必要です！（現在: Lv.${oldProgress.level} / あと ${recipe.minLevel - oldProgress.level} レベル必要）`,
-              );
-              player.playSound("note.bass");
-              return;
-            }
 
             const inventory = player.getComponent("minecraft:inventory")?.container;
             if (!inventory) {
@@ -4747,29 +4704,8 @@ server.system.beforeEvents.startup.subscribe((ev) => {
             if (leftover) {
               player.dimension.spawnItem(leftover, player.location);
             }
-            crafterXpObjective.addScore(player, recipe.giveXp);
-            const newProgress = getCraftLevel(
-              crafterXpObjective.getScore(player) ?? 0,
-            );
-
-            if (newProgress.level > oldProgress.level) {
-              player.runCommand(`title @s title §l§bCRAFT LEVEL UP!`);
-              player.runCommand(
-                `title @s subtitle §eクラフトLv.${newProgress.level} に到達！`,
-              );
-              player.sendMessage(
-                `§6[クラフト通知] §aクラフトレベルが §eLv.${newProgress.level}§a に上がりました！`,
-              );
-              player.playSound("random.levelup", { volume: 1.0, pitch: 1.2 });
-            } else {
-              player.sendMessage(
-                `§b【製造成功】§e${recipe.name}§a の製造に成功しました！ §d(+${recipe.giveXp} クラフトXP獲得)`,
-              );
-              player.playSound("random.pop", { volume: 0.5, pitch: 1.4 });
-              player.onScreenDisplay.setActionBar(
-                `§bクラフト Lv.${newProgress.level}  §f[ §e${newProgress.remainingXp} §7/ §a${newProgress.requiredXp} XP §f]`,
-              );
-            }
+            player.sendMessage(`§a[クラフト成功] ${recipe.name}を製作しました。`);
+            player.playSound("random.levelup");
           })
           .catch((error) => {
             player.sendMessage(`§c[クラフトエラー] ${error}`);
